@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KMA Volunteers</title>
 <meta name="robots" content="noindex">
+<meta name="author" content="Faiz Anwar">
 <meta name="theme-color" content="#004d26">
 <link rel="manifest" href="manifest-volunteer.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 
-<!-- KMA Masajid Timings v2.6 · 6 Dec 2026 (GitHub Pages + PWA) -->
+<!-- KMA Masajid Timings v2.7 · 8 Dec 2026 (GitHub Pages + PWA) · Developed by Faiz Anwar -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.js"></script>
 <style>
@@ -220,7 +221,7 @@ details.join[open]>summary{margin-bottom:4px}
   <div class="vtop" id="vtop"></div>
   <input id="q" type="search" placeholder="Search masjid name, area or pincode" aria-label="Search masjid">
   <div class="tabs" role="tablist" id="tabs">
-    <a class="navhome" id="navhome" href="https://sites.google.com/view/kolkatamasajid/home" target="_blank" rel="noopener">🏠 Home</a>
+    <a class="navhome" id="navhome" href="https://sites.google.com/view/kolkatamasajid/home" target="_blank" rel="noopener">🏠 KMA Home ↗</a>
     <button class="tab" role="tab" data-v="masjid" aria-selected="true">Masjid</button>
     <button class="tab" role="tab" data-v="jumuah" aria-selected="false">Jumu'ah</button>
     <button class="tab" role="tab" data-v="today" aria-selected="false">Today</button>
@@ -234,7 +235,7 @@ details.join[open]>summary{margin-bottom:4px}
   </div>
   <p class="note" id="intro">Jamaat times shared by KMA volunteers. Pick your masjid, mark it as yours, and get reminders.</p>
 </div>
-<p class="ver">v2.6 · 6 Dec 2026</p>
+<p class="ver">v2.7 · 8 Dec 2026</p>
 </div>
 <script>
 (function(){var q=new URLSearchParams(location.search);window.VOL_ONLY=true;
@@ -313,7 +314,7 @@ function render(){
   const vt=$("vtop");vt.textContent="";vt.className=prefs.vol?"":"vtop";
   const home=()=>{const a=el("a","homelink","Public page ↗");a.href=SITE_LINK;a.target="_blank";a.rel="noopener";return a};
   if(prefs.vol){const b=el("div","signed");b.append(el("span",null,"Signed in as "+prefs.vol.name),home());const so=el("button",null,"Sign out");
-    so.onclick=()=>{prefs.vol=null;qe=null;edit=null;save();render()};b.appendChild(so);vt.appendChild(b)}
+    so.onclick=()=>{prefs.vol=null;qe=null;edit=null;save();render()};b.appendChild(so);vt.appendChild(b);vt.appendChild(toolBar())}
   else if(!SITE&&!VOL){const b=el("button","vbtn","🔑 Volunteer sign in");b.onclick=()=>needVol({mode:"pick"});vt.appendChild(b)}
   else if(VOL)vt.appendChild(home());
   $("contrib").hidden=!!prefs.vol;
@@ -413,7 +414,14 @@ function detail(m){
   c.appendChild(el("p","note","Maghrib is worked out from sunset"+(m.gap?" + "+m.gap+" min":"")+". "+(m.updated?"Last update "+niceDate(m.updated)+".":"")));
 
   const T=m.times||{},jl=[["First adhan",at(T.jumuah_adhan,ymd)]].concat(jumList(T,ymd).map((t,i)=>["Jamaat "+(i+1),t])).filter(x=>x[1]!=null);
-  if(jl.length){const s=el("div");s.appendChild(el("h2",null,"Jumu'ah"));const g=el("div","sub");jl.forEach(([n,t])=>g.append(el("span",null,n),el("span","tm",fmt(t))));s.appendChild(g);c.appendChild(s)}
+  const canJ=!!prefs.vol&&!dayOff;
+  if(jl.length||canJ){const s=el("div");s.appendChild(el("h2",null,"Jumu'ah"));
+    if(jl.length){const g=el("div","sub");jl.forEach(([n,t])=>g.append(el("span",null,n),el("span","tm",fmt(t))));s.appendChild(g)}
+    else s.appendChild(el("p","note","Jumu'ah time not known yet."));
+    if(canJ){const eb=el("button","btn ghost",jl.length?"✎ Change Jumu'ah times":"＋ Add Jumu'ah times");eb.type="button";eb.style.marginTop="8px";
+      eb.onclick=()=>{qe=qe&&qe.k==="jumuah"&&qe.id===m.id?null:{id:m.id,k:"jumuah"};render()};s.appendChild(eb);
+      if(qe&&qe.id===m.id&&qe.k==="jumuah")s.appendChild(jumEdit(m,ymd))}
+    c.appendChild(s)}
   const eid=latestEid(m);
   if(eid&&days(eid.date,ymd)<=14){const s=el("div"),nm=eidName(eid.date); // hidden about 2 weeks after Eid
     s.appendChild(el("h2",null,(eid.date>=ymd?nm:"Last "+nm)+" · "+(eid.moon&&eid.date>=ymd?dShort(eid.date)+" or "+dShort(addDays(eid.date,1))+" (moon sighting)":niceDate(eid.date))));const g=el("div","sub");
@@ -449,11 +457,14 @@ const DOME="M22 242 L148 236 C146 216 160 202 192 196 C184 186 178 172 186 166 C
 let QRIMG=null;
 function qrImage(){if(QRIMG)return QRIMG;try{if(typeof qrcode!=="function")return null;
   const q=qrcode(0,"M");q.addData(SITE_LINK);q.make();QRIMG=new Image();QRIMG.src=q.createDataURL(4,0);return QRIMG}catch(e){return null}}
+let LOGOIMG=null;
+function logoImage(){if(LOGOIMG)return LOGOIMG;try{LOGOIMG=new Image();LOGOIMG.src="kma-logo-green.png";return LOGOIMG}catch(e){return null}}
 function wrapName(text,ctx,maxW){const words=text.split(" "),lines=[];let ln="";
   words.forEach(w=>{const t=ln?ln+" "+w:w;if(ctx.measureText(t).width>maxW&&ln){lines.push(ln);ln=w}else ln=t});lines.push(ln);return lines.slice(0,2)}
 async function drawCard(m){
   try{await document.fonts.ready}catch(e){}
   const qi=qrImage();if(qi){try{await qi.decode()}catch(e){}}
+  const li=logoImage();if(li){try{await li.decode()}catch(e){}}
   const W=1080,rows=shareLines(m),notes=rows.notes||[],vymd=addDays(ymdOf(ist()),dayOff),HEAD=300,G="#004d26",GOLD="#d4af37",WH="#f5deb3",CREAM="#fdfaf3",INK="#1f2a24",MUT="#5f6b63";
   const mc=document.createElement("canvas").getContext("2d");mc.font='bold 64px "Segoe UI",Roboto,sans-serif';
   const lines=wrapName(m.name,mc,W-140);
@@ -492,9 +503,12 @@ async function drawCard(m){
   if(m.updated){x.fillStyle=MUT;x.font='28px "Segoe UI",Roboto,sans-serif';x.fillText("Timings last updated: "+niceDate(m.updated),70,ny+42)}
   // footer with QR
   const fy=H-200;x.fillStyle=G;x.fillRect(0,fy,W,200);x.fillStyle=GOLD;x.fillRect(0,fy,W,6);
-  x.textAlign="left";x.fillStyle="#ffffff";x.font='bold 38px "Segoe UI",Roboto,sans-serif';x.fillText("Kolkata Masajid Association",70,fy+80);
-  x.fillStyle=WH;x.font='30px "Segoe UI",Roboto,sans-serif';x.fillText("Scan for all masajid timings",70,fy+130);
-  x.font='26px "Segoe UI",Roboto,sans-serif';x.fillText("tinyurl.com/kolkata-namaz-timings",70,fy+172);
+  x.textAlign="left";x.fillStyle="#ffffff";const hasLogo=!!(li&&li.complete&&li.naturalWidth),TX=hasLogo?250:70;
+  if(hasLogo){const cx=145,cy=fy+103,r=76;x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.fillStyle="#fdfaf3";x.fill();x.lineWidth=6;x.strokeStyle=GOLD;x.stroke();x.drawImage(li,cx-r+9,cy-r+9,(r-9)*2,(r-9)*2);x.fillStyle="#ffffff"}
+  let fs=38;x.font='bold '+fs+'px "Segoe UI",Roboto,sans-serif';while(x.measureText("Kolkata Masajid Association").width>(W-250-TX)&&fs>24){fs--;x.font='bold '+fs+'px "Segoe UI",Roboto,sans-serif'}
+  x.fillText("Kolkata Masajid Association",TX,fy+80);
+  x.fillStyle=WH;x.font='30px "Segoe UI",Roboto,sans-serif';x.fillText("Scan for all masajid timings",TX,fy+130);
+  x.font='26px "Segoe UI",Roboto,sans-serif';x.fillText("tinyurl.com/kolkata-namaz-timings",TX,fy+172);
   const qx=W-70-150,qy=fy+25;x.fillStyle="#ffffff";x.fillRect(qx-10,qy-10,170,170);
   if(qi&&qi.complete&&qi.naturalWidth)x.drawImage(qi,qx,qy,150,150);
   return c}
@@ -531,7 +545,7 @@ function daySwitch(){const w=el("div","dsw");
 function mapsHelp(m){
   if(m.onMaps)return el("p","note","✓ On Google Maps since "+niceDate(m.onMaps));
   const det=el("details");det.appendChild(el("summary",null,"Google Maps link"));
-  const link=API+"?page=site&m="+encodeURIComponent(m.id),b=el("div","hint"),msg=el("p","msg"),bar=el("div","bar");msg.hidden=true;
+  const link="https://kolkatamasajid.github.io/?m="+encodeURIComponent(m.id),b=el("div","hint"),msg=el("p","msg"),bar=el("div","bar");msg.hidden=true;
   b.appendChild(el("b",null,"Link for Google Maps"));
   b.appendChild(el("span","note","Put this masjid's own timings link on its Google Maps listing: Suggest an edit → Change name or other details → Website."));
   const inp=el("input");inp.readOnly=true;inp.value=link;inp.style.width="100%";inp.setAttribute("aria-label","Link for Google Maps");
@@ -1035,6 +1049,57 @@ function gate(){
     finally{b2.disabled=false}};
   if(!edit.nocancel){const back=el("button","btn ghost","Cancel");back.onclick=()=>{edit=null;render()};c.appendChild(back)}
   return c}
+
+/* ---------- v2.7: Jumu'ah quick edit, Refresh / Install buttons, Home hint ---------- */
+function jumEdit(m,ymd){
+  const T=m.times||{},jl=jumList(T,ymd),p=el("div","qe");
+  const K=[["adhan","First adhan",at(T.jumuah_adhan,ymd)],["j1","Jamaat 1",jl[0]],["j2","Jamaat 2 (if any)",jl[1]],["j3","Jamaat 3 (if any)",jl[2]],["j4","Jamaat 4 (if any)",jl[3]]];
+  p.appendChild(el("b",null,"Jumu'ah times"));
+  const g=el("div","fgrid");
+  K.forEach(([k,l,v])=>{const w=el("label","fld");w.appendChild(el("span",null,l));w.appendChild(timeSel("jq-"+k,v!=null?hhmm(v):"","pm"));g.appendChild(w)});
+  p.appendChild(g);
+  const from=el("div","from");from.appendChild(el("span",null,"From:"));
+  const opt=(id,lbl,val,chk)=>{const l=el("label"),i=el("input");i.type="radio";i.name="jq-from";i.id=id;i.value=val;i.checked=chk;l.append(i,lbl);return l};
+  const pick=dateSel("jq-date",addDays(ymd,2),0,60);pick.hidden=true;
+  from.append(opt("jq-today","Today",ymd,true),opt("jq-tom","Tomorrow",addDays(ymd,1),false),opt("jq-pick","Pick date","",false),pick);
+  from.onchange=()=>{pick.hidden=!$("jq-pick").checked};
+  p.appendChild(from);
+  const msg=el("p","msg");msg.hidden=true;
+  const bar=el("div","bar"),sv=el("button","btn","Save Jumu'ah"),cn=el("button","btn ghost","Cancel");sv.type="button";cn.type="button";
+  cn.onclick=()=>{qe=null;render()};
+  sv.onclick=async()=>{const val=k=>($("jq-"+k).value||"").trim(),times={};
+    if(!val("j1")){msg.hidden=false;msg.className="msg err";msg.textContent="Please choose the time of Jamaat 1.";return}
+    ["j1","j2","j3","j4"].forEach((k,i)=>{if(val(k))times["jumuah"+(i+1)]=val(k)});
+    if(val("adhan"))times.jumuah_adhan=val("adhan");
+    const f=$("jq-pick").checked?pick.value:p.querySelector("input[name=jq-from]:checked").value;
+    if(!f){msg.hidden=false;msg.className="msg err";msg.textContent="Please choose the date.";return}
+    sv.disabled=true;msg.hidden=false;msg.className="msg";msg.textContent="Saving…";
+    try{const res=await post({action:"update",id:m.id,from:f,times,mobile:prefs.vol.mobile,pin:prefs.vol.pin});
+      if(res.ok){remember(m.id);await load();qe=null;open=m.id;toast="Jumu'ah times saved. JazakAllah khair.";askAnn=res.changes&&res.changes.length?{id:m.id,suggest:res.suggest,changes:res.changes}:res.catchup?{id:m.id,catchup:true}:null;render();return}
+      if(["auth","blocked","pending","locked"].includes(res.error)){prefs.vol=null;save();qe=null;edit={mode:"gate",next:null,msg:VMSG[res.error]};render();return}
+      msg.className="msg err";msg.textContent="Couldn't save. Please try again."}
+    catch(e){msg.className="msg err";msg.textContent="Couldn't connect. Please try again."}
+    finally{sv.disabled=false}};
+  bar.append(sv,cn);p.append(msg,bar);
+  setTimeout(()=>{try{p.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}},50);return p}
+const IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent),STANDALONE=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+let DEFERRED=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();DEFERRED=e;try{if(DATA)render()}catch(x){}});
+window.addEventListener("appinstalled",()=>{DEFERRED=null;try{render()}catch(x){}});
+async function refreshApp(){try{localStorage.removeItem("km-data")}catch(e){}
+  try{const rg=await navigator.serviceWorker.getRegistration();if(rg)await rg.update()}catch(e){}
+  try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
+  location.reload()}
+function toolBar(){const w=el("div","bar");w.style.cssText="justify-content:flex-end;margin-top:8px";
+  const rf=el("button","vbtn","⟳ Refresh");rf.type="button";rf.onclick=()=>{rf.disabled=true;rf.textContent="Refreshing…";refreshApp()};w.appendChild(rf);
+  if(!STANDALONE&&(DEFERRED||IOS)){const ib=el("button","vbtn","⬇ Install app");ib.type="button";
+    ib.onclick=async()=>{if(DEFERRED){DEFERRED.prompt();try{await DEFERRED.userChoice}catch(e){}DEFERRED=null;render()}else{toast="On iPhone: tap Share, then Add to Home Screen.";render()}};w.appendChild(ib)}
+  return w}
+// Home opens the KMA website in an in-app view: tell people how to come back (first 5 taps)
+$("navhome").onclick=ev=>{const a=ev.currentTarget;if(a.dataset.go)return;let n=0;try{n=Number(localStorage.getItem("km-homehint")||0)}catch(e){}
+  if(n>=5)return;ev.preventDefault();try{localStorage.setItem("km-homehint",String(n+1))}catch(e){}
+  toast="To come back to the timings, tap ✕ at the top left of the next screen.";render();toTop();
+  setTimeout(()=>{a.dataset.go="1";a.click();setTimeout(()=>{delete a.dataset.go},800)},1600)};
 
 /* wiring */
 document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{

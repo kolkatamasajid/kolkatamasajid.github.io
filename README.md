@@ -4,4 +4,7 @@ Static web pages for Kolkata Masajid Association. Data and logic stay in the Goo
 
 - `index.html` public timings
 - `volunteer.html` volunteers
-- v2.6 · 6 Dec 2026
+- `admin.html` admins (hidden address)
+- v2.7 · 8 Dec 2026
+
+Developed by Faiz Anwar.

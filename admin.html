@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KMA Admin</title>
+<meta name="robots" content="noindex">
+<meta name="author" content="Faiz Anwar">
+<meta name="theme-color" content="#004d26">
+<link rel="manifest" href="manifest-admin.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+
+<!-- KMA Masajid Timings v2.7 · 8 Dec 2026 · admin page (GitHub Pages) · Developed by Faiz Anwar -->
+<style>
+:root{--bg:#fdfaf3;--surface:#fff;--ink:#1f2a24;--muted:#5f6b63;--line:#efe7d6;--accent:#004d26;--gold:#a8831c;--gold2:#d4af37;--wheat:#f5deb3;--soft:#f4eedf;--warn:#a33a2c;--wa:#25d366;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#efe9da;color:var(--ink);font:15px/1.5 "Segoe UI",Tahoma,system-ui,sans-serif}
+.shell{max-width:640px;margin:0 auto;min-height:100vh;background:var(--bg);display:flex;flex-direction:column}
+header{background:var(--accent);color:#fff;padding:14px 16px 12px;border-bottom:3px solid var(--gold2);position:sticky;top:0;z-index:5}
+header .org{font-size:11px;letter-spacing:.12em;color:var(--gold2);font-weight:700}
+header h1{margin:2px 0 0;font-size:21px;line-height:1.2}
+header .who{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--wheat);margin-top:4px}
+header button{background:none;border:0;color:var(--wheat);font:inherit;text-decoration:underline;cursor:pointer;padding:0}
+main{padding:16px;display:flex;flex-direction:column;gap:14px;flex:1}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+h2{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:4px 0 0;font-weight:700}
+h3{margin:0;font-size:20px;color:var(--accent);line-height:1.25}
+.note{font-size:13px;color:var(--muted);margin:0}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid #e3d6b4;border-radius:10px;padding:10px 12px;width:100%}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 16px;color:#fff;cursor:pointer;text-decoration:none;
+  background:linear-gradient(180deg,#0d6b3a,#004d26);box-shadow:0 4px 0 #00301a,0 6px 12px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.22);transition:transform .07s,box-shadow .07s}
+.btn.gold{background:linear-gradient(180deg,#d4af37,#a8831c);box-shadow:0 4px 0 #7d6112,0 6px 12px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn.ghost{color:var(--accent);background:linear-gradient(180deg,#fff,#f1ead8);border:1px solid #e3d6b4;box-shadow:0 3px 0 #d6c48f,0 5px 10px rgba(0,0,0,.08),inset 0 1px 0 #fff}
+.btn.wa{background:linear-gradient(180deg,#34e07a,#1fb457);box-shadow:0 4px 0 #148a41,0 6px 14px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.3);font-size:17px;padding:14px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #00301a,inset 0 2px 3px rgba(0,0,0,.15)}
+.btn[aria-disabled="true"],.btn:disabled{opacity:.45;pointer-events:none}
+.link{background:none;border:0;color:var(--accent);font:inherit;font-weight:700;cursor:pointer;padding:4px 0;text-align:left}
+.stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stage{font:inherit;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:10px 10px 9px;cursor:pointer;display:flex;flex-direction:column;gap:2px;box-shadow:0 2px 0 #e7dcc0}
+.stage b{font-size:24px;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+.stage span{font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.25}
+.stage.on{background:var(--accent);border-color:var(--accent);box-shadow:0 2px 0 #00301a}
+.stage.on b,.stage.on span{color:#fff}
+.stage.hot b{color:var(--gold)}.stage.on.hot b{color:var(--gold2)}
+.tools{display:flex;gap:8px}
+.tools input{flex:1}
+.list{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.item{display:grid;grid-template-columns:42px 1fr auto;gap:10px;align-items:center;width:100%;padding:11px 12px;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.item:first-child{border-top:0}.item:hover{background:#fbf8f0}
+.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;background:var(--accent);font-size:15px}
+.av.Invited{background:var(--gold)}.av.Pending{background:#7b8f84}.av.Blocked{background:#9a8f86}
+.item b{display:block;color:var(--ink);line-height:1.25}
+.item small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35}
+.pill{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;background:var(--soft);color:var(--accent)}
+.pill.invite,.pill.pin{background:#fbf0cf;color:#7d6112}
+.pill.remind{background:#fde8e4;color:var(--warn)}
+.pill.approve{background:#e9eef0;color:#3d5560}
+.pill.done{background:#e3f3e8;color:#17643a}
+.pill.none{background:#eee;color:#777}
+.person{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center}
+.person .av{width:56px;height:56px;font-size:20px}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
+.facts span:nth-child(odd){color:var(--muted)}
+.pinbox{font:700 22px/1 ui-monospace,Consolas,monospace;letter-spacing:.2em;color:var(--accent);background:var(--soft);border:1px dashed var(--gold2);border-radius:10px;padding:6px 10px;justify-self:start}
+.seg{display:flex;border:1px solid var(--accent);border-radius:999px;overflow:hidden;align-self:flex-start}
+.seg button{font:inherit;font-weight:700;border:0;background:var(--surface);color:var(--accent);padding:7px 16px;cursor:pointer}
+.seg button.on{background:var(--accent);color:#fff}
+.types{display:flex;flex-direction:column;gap:8px}
+.type{font:inherit;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;font-weight:600}
+.type.on{border-color:var(--accent);background:#f0f6f2;color:var(--accent)}
+.type em{font-style:normal;font-size:11.5px;font-weight:700;color:#fff;background:var(--gold);border-radius:999px;padding:2px 8px}
+.chat{background:#e5ddd5;border-radius:14px;padding:12px}
+.bubble{background:#dcf8c6;border-radius:12px 12px 4px 12px;box-shadow:0 1px 1px rgba(0,0,0,.12);padding:4px}
+.bubble textarea{border:0;background:transparent;min-height:260px;resize:vertical;font-size:14.5px;line-height:1.45;padding:8px}
+.warn{background:#fdf0ec;border:1px solid #efc2b8;color:var(--warn);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600}
+.ok{background:#e3f3e8;border:1px solid #b9e0c6;color:#17643a;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600}
+.switch{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px;cursor:pointer}
+.switch input{appearance:none;width:44px;height:26px;border-radius:999px;background:#d8d2c2;position:relative;cursor:pointer;padding:0;border:0;flex:none;transition:background .15s}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:left .15s}
+.switch input:checked{background:var(--accent)}.switch input:checked::after{left:21px}
+.hist{display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.hist div{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:6px}
+.hist div:first-child{border-top:0;padding-top:0}
+.msg{margin:0;font-size:14px;font-weight:600;color:var(--accent)}.msg.err{color:var(--warn)}
+.toast{background:var(--accent);color:#fff;border-radius:12px;padding:10px 14px;font-weight:600}
+.empty{padding:18px;text-align:center;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:6px 16px 16px}
+footer a{color:var(--accent);font-weight:600}
+/* v2.3: tabs, activity, masajid */
+.tabbar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--soft);border-radius:14px;padding:4px}
+.tabbar button{font:inherit;font-weight:700;font-size:14px;border:0;border-radius:11px;padding:9px 4px;background:none;color:var(--accent);cursor:pointer;display:flex;justify-content:center;align-items:center;gap:6px}
+.tabbar button.on{background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.badge{min-width:20px;height:20px;border-radius:999px;background:var(--warn);color:#fff;font-size:11.5px;display:inline-grid;place-items:center;padding:0 6px}
+.act{display:flex;flex-direction:column;gap:10px}
+.act .top{display:grid;grid-template-columns:42px 1fr;gap:10px;align-items:center}
+.act .top b{display:block;line-height:1.25}.act .top small{color:var(--muted);font-size:12.5px}
+.mj{background:#fbf8f0;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:14px}
+.mj b{color:var(--accent)}
+.mj ul{margin:4px 0 0;padding-left:18px;color:var(--ink)}
+.new{font-size:11px;font-weight:700;background:var(--gold);color:#fff;border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+.row2{display:flex;gap:8px;flex-wrap:wrap}.row2>*{flex:1 1 140px}
+.small textarea{min-height:110px}
+.issues{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+.mdet{display:flex;flex-direction:column;gap:8px;padding:2px 12px 12px 64px;border-top:0}
+.done{opacity:.55}
+/* v2.4: board photos */
+.thumb{width:100%;max-height:340px;object-fit:contain;background:#222;border-radius:12px;cursor:zoom-in}
+.thumb.big{max-height:none;cursor:zoom-out}
+.tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tgrid label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--muted);font-weight:600}
+.tgrid input{padding:8px 10px}
+.phlink{font-size:13px;color:var(--accent);font-weight:600}
+[hidden]{display:none!important}
+.hb{display:flex;gap:14px;align-items:center}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+  <div class="org">KOLKATA MASAJID ASSOCIATION</div>
+  <h1>KMA Admin</h1>
+  <div class="who" id="who" hidden><span id="whoname"></span><span class="hb"><button id="refresh">⟳ Refresh</button><button id="install" hidden>⬇ Install</button><button id="signout">Sign out</button></span></div>
+</header>
+<main id="main"><p class="note">Loading…</p></main>
+<footer><span id="sheetlink"></span>v2.7 · 8 Dec 2026 · Admins only</footer>
+</div>
+<script>
+const API="https://script.google.com/macros/s/AKfycbxtBMomVhRYNrlOvbq5r-fJ0yT2zxkMPFhgwpdPkC_VcTmfQMbAImbnTPQAo0D8BuXCmw/exec";
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const post=async p=>(await fetch(API,{method:"POST",body:JSON.stringify(p)})).json();
+const cleanMob=x=>{const d=String(x||"").replace(/\D/g,"").replace(/^(91|0)(?=\d{10}$)/,"");return d.length===10?d:""};
+const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const nice=s=>{if(!s)return"";const m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/);if(!m)return s;
+  let t=Number(m[3])+" "+MON[Number(m[2])-1];if(m[4]){const h=Number(m[4]);t+=", "+((h%12)||12)+":"+m[5]+(h<12?" am":" pm")}return t};
+let me=null;try{me=JSON.parse(localStorage.getItem("kma-admin")||"null")}catch(e){}
+const saveMe=()=>{try{me?localStorage.setItem("kma-admin",JSON.stringify(me)):localStorage.removeItem("kma-admin")}catch(e){}};
+let D=null,view="list",cur=null,filter="todo",q="",toast="",draft=null,tab="activity",mfilter="all",mq="",openM=null;
+try{tab=localStorage.getItem("kma-admin-tab")||"activity"}catch(e){}
+const ack=(type,items,lang)=>fetch(API,{method:"POST",keepalive:true,body:JSON.stringify({action:"ack",type,lang:lang||"",items,mobile:me.mobile,pin:me.pin})}).catch(()=>{});
+const waHref=(mob,text)=>(isMobile?"https://wa.me/91"+mob+"?text=":"https://web.whatsapp.com/send?phone=91"+mob+"&text=")+encodeURIComponent(text);
+const club=(names,lang)=>names.length<2?names[0]||"":names.slice(0,-1).join(", ")+(lang==="English"?" and ":" aur ")+names[names.length-1];
+
+/* message types; the wording lives in the sheet's "Message settings" tab */
+const T_INV="Initial invitation",T_PIN="PIN + group invitation",T_REM="Reminder";
+// what each volunteer needs next, from the existing Status (+ last message, group joined)
+function stage(v){
+  if(v.status==="Blocked")return{k:"none",label:"Blocked"};
+  if(v.status==="Invited")return v.last?{k:"remind",label:"Remind to register"}:{k:"invite",label:"Send invitation"};
+  if(v.status==="Pending")return{k:"approve",label:"Approve first"};
+  if(v.status==="Approved"){if(v.group)return{k:"done",label:"In the group"};
+    return /PIN/.test(v.last)?{k:"remind",label:"Remind: join group"}:{k:"pin",label:"Send PIN + group"}}
+  return{k:"none",label:v.status||"No status"}}
+const suggestType=v=>({invite:T_INV,remind:T_REM,pin:T_PIN,approve:"",done:"",none:""})[stage(v).k];
+function template(v,type,lang){const S=D.settings,L=" ("+lang+")";
+  const key=type===T_INV?"Invitation"+L:type===T_PIN?"PIN + group"+L:(v.status==="Approved"?"Reminder: join group":"Reminder: register")+L;
+  return String(S[key]||"").replace(/\{NAME\}/g,v.name||"").replace(/\{PIN\}/g,v.pin||"{PIN}")
+    .replace(/\{REG_LINK\}/g,S["Registration link"]||"").replace(/\{GROUP_LINK\}/g,S["WhatsApp group link"]||"{GROUP_LINK}")}
+// "Share contact as text" / vCard → [{name, mob}]
+function parseContacts(t){const out=[];let name="";
+  String(t||"").split(/\r?\n/).forEach(line=>{let l=line.trim();if(!l||/^(BEGIN|END|VERSION|N):/i.test(l))return;
+    l=l.replace(/^FN:/i,"");const ph=l.match(/\+?\d[\d\s().-]{8,}\d/);
+    if(ph){const mob=cleanMob(ph[0]);if(mob)out.push({name:name.slice(0,60),mob})}
+    else if(!/^(TEL|EMAIL|ADR|ORG|NOTE)\b/i.test(l)&&!/@/.test(l))name=l.replace(/^(name|naam)\s*[:\-]\s*/i,"").trim()});
+  return out}
+const initials=n=>String(n||"?").trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+
+/* ---------- screens ---------- */
+function render(){
+  const m=$("main");m.textContent="";
+  $("who").hidden=!me;if(me)$("whoname").textContent="Signed in as "+me.name;
+  if(!me){m.appendChild(signIn());return}
+  if(!D){m.appendChild(el("p","note","Loading volunteers…"));return}
+  if(toast){m.appendChild(el("p","toast",toast));toast=""}
+  if(view==="person"&&cur){personView(m);return}if(view==="invite"){inviteView(m);return}
+  const tb=el("div","tabbar"),nA=(D.activity||[]).length+(D.reminders||[]).filter(r=>!r.sent).length+(D.photos||[]).length;
+  [["activity","Activity",nA],["masajid","Masajid",0],["vols","Volunteers",0]].forEach(([k,l,n])=>{const b=el("button",tab===k?"on":null,l);b.type="button";
+    if(n)b.appendChild(el("span","badge",String(n)));b.onclick=()=>{tab=k;try{localStorage.setItem("kma-admin-tab",k)}catch(e){}render();scrollTo(0,0)};tb.appendChild(b)});
+  m.appendChild(tb);
+  if(tab==="activity")activityView(m);else if(tab==="masajid")masajidView(m);else listView(m);
+}
+function signIn(msg){
+  const c=el("form","card");c.noValidate=true;
+  c.append(el("h3",null,"Admin sign in"),el("p","note","Use your volunteer mobile number and PIN. Only admins listed in the sheet can open this page."));
+  const a=el("label","f","Mobile number"),mi=el("input");mi.type="tel";mi.inputMode="tel";mi.maxLength=14;mi.autocomplete="tel";a.appendChild(mi);
+  const b=el("label","f","PIN"),pi=el("input");pi.type="password";pi.inputMode="numeric";pi.maxLength=4;b.appendChild(pi);
+  const s=el("p","msg err");s.hidden=!msg;if(msg)s.textContent=msg;
+  const go=el("button","btn","Sign in");go.type="submit";c.append(a,b,s,go);
+  c.onsubmit=async ev=>{ev.preventDefault();const mob=cleanMob(mi.value),pin=pi.value.trim();
+    if(!mob||!/^\d{4}$/.test(pin)){s.hidden=false;s.textContent="Enter your 10-digit mobile and 4-digit PIN.";return}
+    go.disabled=true;s.hidden=false;s.className="msg";s.textContent="Checking…";
+    try{const r=await post({action:"login",mobile:mob,pin});
+      if(r.ok&&r.admin){me={mobile:mob,pin,name:r.name};saveMe();load();return}
+      s.className="msg err";s.textContent=r.ok?"This page is for KMA admins only.":r.error==="locked"?"Too many wrong tries. Please wait an hour.":"Mobile number or PIN is not right."}
+    catch(e){s.className="msg err";s.textContent="Couldn't connect. Check your internet."}
+    go.disabled=false};
+  return c}
+function listView(m){
+  const vols=D.vols,cnt=k=>vols.filter(v=>stage(v).k===k).length;
+  const ST=[["todo","Need a message",vols.filter(v=>["invite","remind","pin"].includes(stage(v).k)).length,true],
+    ["invite","To invite",cnt("invite")],["pin","PIN to send",cnt("pin"),true],["remind","To remind",cnt("remind")],
+    ["approve","Waiting approval",cnt("approve")],["done","In the group",cnt("done")]];
+  const g=el("div","stages");
+  ST.forEach(([k,l,n,hot])=>{const b=el("button","stage"+(filter===k?" on":"")+(hot&&n?" hot":""));b.type="button";b.append(el("b",null,String(n)),el("span",null,l));
+    b.onclick=()=>{filter=filter===k?"all":k;render()};g.appendChild(b)});
+  m.appendChild(g);
+  if(!D.settings["WhatsApp group link"])m.appendChild(el("p","warn","WhatsApp group link is empty. Paste it in the ‘Message settings’ tab of the sheet before sending PIN + group messages."));
+  const t=el("div","tools"),s=el("input");s.type="search";s.placeholder="Search name, mobile or area";s.value=q;
+  s.oninput=()=>{q=s.value;draw()};const add=el("button","btn gold","＋ Invite");add.type="button";add.onclick=()=>{view="invite";render();scrollTo(0,0)};
+  t.append(s,add);m.appendChild(t);
+  const head=el("h2"),box=el("div");m.append(head,box);
+  const draw=()=>{box.textContent="";const qq=q.trim().toLowerCase();
+    let l=vols.filter(v=>filter==="all"||(filter==="todo"?["invite","remind","pin"].includes(stage(v).k):stage(v).k===filter));
+    if(qq)l=vols.filter(v=>(v.name+" "+v.mob+" "+v.area).toLowerCase().includes(qq));
+    const order={pin:0,invite:1,remind:2,approve:3,done:4,none:5};
+    l=l.slice().sort((a,b)=>order[stage(a).k]-order[stage(b).k]||(a.lastAt||"").localeCompare(b.lastAt||"")||a.name.localeCompare(b.name));
+    head.textContent=(qq?"Search results":(ST.find(x=>x[0]===filter)||["","All volunteers"])[1])+" · "+l.length;
+    if(!l.length){box.appendChild(el("p","list empty",qq?"No one matches your search.":"Nobody here. Alhamdulillah."));return}
+    const ls=el("div","list");
+    l.forEach(v=>{const st=stage(v),b=el("button","item");b.type="button";
+      const av=el("span","av "+v.status,initials(v.name)),mid=el("span");mid.append(el("b",null,v.name||"(no name)"),el("small",null,[v.mob,v.area].filter(Boolean).join(" · ")));
+      if(v.last)mid.appendChild(el("small",null,"Last: "+v.last+(v.lastAt?" · "+nice(v.lastAt):"")));
+      b.append(av,mid,el("span","pill "+st.k,st.label));b.onclick=()=>{cur=v.mob;draft=null;view="person";render();scrollTo(0,0)};ls.appendChild(b)});
+    box.appendChild(ls)};
+  draw();
+  const all=el("button","link",filter==="all"?"":"Show all volunteers ("+vols.length+")");all.hidden=filter==="all";all.onclick=()=>{filter="all";render()};m.appendChild(all);
+}
+function personView(m){
+  const v=D.vols.find(x=>x.mob===cur);if(!v){view="list";render();return}
+  const st=stage(v),S=D.settings;
+  const back=el("button","link","‹ All volunteers");back.onclick=()=>{view="list";render()};m.appendChild(back);
+  // who
+  const c=el("div","card"),p=el("div","person"),nm=el("div");nm.append(el("h3",null,v.name||"(no name)"),el("span","pill "+st.k,st.label));
+  p.append(el("span","av "+v.status,initials(v.name)),nm);c.appendChild(p);
+  const f=el("div","facts");const fact=(a,b)=>{if(b)f.append(el("span",null,a),b instanceof Node?b:el("span",null,b))};
+  fact("Mobile",v.mob);fact("Status",v.status);fact("PIN",v.pin?el("span","pinbox",v.pin):"");fact("Area",v.area);
+  fact("Referred by",v.ref);fact(v.status==="Invited"?"Invited":"Requested",nice(v.req));fact("Approved",nice(v.approved));
+  fact("Last message",v.last?v.last+(v.lastAt?" · "+nice(v.lastAt):""):"None yet");c.appendChild(f);
+  if(v.status==="Approved"){const sw=el("label","switch"),cb=el("input");cb.type="checkbox";cb.checked=v.group;sw.append(cb,"Joined the WhatsApp group");
+    cb.onchange=()=>{v.group=cb.checked;post({action:"setvol",mob:v.mob,group:cb.checked,mobile:me.mobile,pin:me.pin}).catch(()=>{});draft=null;render()};c.appendChild(sw)}
+  if(v.status==="Pending"){const w=el("div","ok");w.style.cssText="display:flex;flex-direction:column;gap:8px;background:#fbf3dc;border-color:#e8cf86;color:#5e4a10";
+    w.append(el("span",null,"Registered and waiting for approval. Approving makes their PIN (same as Status = Approved in the sheet)."));
+    const ap=el("button","btn gold","Approve "+(v.name.split(" ")[0]||""));ap.type="button";
+    ap.onclick=async()=>{if(!ap.dataset.c){ap.dataset.c="1";ap.textContent="Sure? Tap again to approve";return}ap.disabled=true;
+      try{const r=await post({action:"approve",mob:v.mob,mobile:me.mobile,pin:me.pin});if(r.ok){D.vols=r.vols;draft=null;toast="Approved. PIN created. Now send the PIN + group message.";render();return}}catch(e){}
+      ap.disabled=false;ap.textContent="Couldn't approve. Try again"};w.appendChild(ap);c.appendChild(w)}
+  m.appendChild(c);
+  // compose
+  if(!draft)draft={type:suggestType(v)||T_REM,lang:v.lang||"Hinglish",text:null};
+  const k=el("div","card");k.appendChild(el("h2",null,"Message"));
+  const seg=el("div","seg");["English","Hinglish"].forEach(l=>{const b=el("button",draft.lang===l?"on":null,l);b.type="button";
+    b.onclick=()=>{draft.lang=l;draft.text=null;v.lang=l;post({action:"setvol",mob:v.mob,lang:l,mobile:me.mobile,pin:me.pin}).catch(()=>{});render()};seg.appendChild(b)});
+  k.append(el("span","note","Language (remembered for "+(v.name.split(" ")[0]||"this volunteer")+")"),seg);
+  const ty=el("div","types"),sug=suggestType(v);
+  [[T_INV,"Initial invitation","To register as a volunteer"],[T_PIN,"PIN + group invitation","PIN and the WhatsApp group link"],[T_REM,"Reminder",v.status==="Approved"?"Join the WhatsApp group":"Register as a volunteer"]].forEach(([t,l,d])=>{
+    const b=el("button","type"+(draft.type===t?" on":""));b.type="button";
+    const left=el("span");left.style.cssText="display:flex;flex-direction:column";left.append(el("span",null,l),Object.assign(el("small","note",d),{}));
+    b.append(left);if(t===sug)b.appendChild(el("em",null,"Suggested"));b.onclick=()=>{draft.type=t;draft.text=null;render()};ty.appendChild(b)});
+  k.appendChild(ty);
+  const text=draft.text!=null?draft.text:template(v,draft.type,draft.lang);
+  const probs=[];if(draft.type===T_PIN&&!v.pin)probs.push(v.status==="Pending"?"No PIN yet: approve first.":"No PIN yet. It is made when Status is set to Approved.");
+  if(/\{GROUP_LINK\}/.test(text))probs.push("WhatsApp group link is missing: paste it in the ‘Message settings’ tab.");
+  if(!v.mob)probs.push("This row has no valid 10-digit mobile number.");
+  if(v.status==="Blocked")probs.push("This number is Blocked.");
+  probs.forEach(x=>k.appendChild(el("p","warn",x)));
+  const chat=el("div","chat"),bub=el("div","bubble"),ta=el("textarea");ta.value=text;ta.setAttribute("aria-label","Message text");bub.appendChild(ta);chat.appendChild(bub);
+  k.append(chat,el("p","note","You can edit the text here before sending. To change the wording for everyone, edit the ‘Message settings’ tab."));
+  const send=el("a","btn wa","Send on WhatsApp");send.target="_blank";send.rel="noopener";
+  const upd=()=>{draft.text=ta.value;send.href=(isMobile?"https://wa.me/91"+v.mob+"?text=":"https://web.whatsapp.com/send?phone=91"+v.mob+"&text=")+encodeURIComponent(ta.value)};
+  ta.oninput=upd;upd();send.setAttribute("aria-disabled",String(!!probs.length));
+  send.onclick=()=>{ // WhatsApp opens with the message filled in; the admin presses Send there. Logged here.
+    const now=new Date(Date.now()+330*6e4).toISOString().slice(0,16).replace("T"," ");
+    D.log.push({at:now,mob:v.mob,type:draft.type,lang:draft.lang,by:me.name});v.last=draft.type;v.lastAt=now;v.lang=draft.lang;
+    fetch(API,{method:"POST",keepalive:true,body:JSON.stringify({action:"msglog",mob:v.mob,type:draft.type,lang:draft.lang,mobile:me.mobile,pin:me.pin})}).catch(()=>{});
+    const lbl=draft.type;setTimeout(()=>{draft=null;toast="Logged: "+lbl+" to "+v.name+". Press Send in WhatsApp.";render()},300)};
+  k.appendChild(send);m.appendChild(k);
+  // notes + history
+  const h=el("div","card");h.appendChild(el("h2",null,"Notes"));
+  const nt=el("textarea");nt.rows=2;nt.value=v.notes;nt.placeholder="e.g. Called on 25 Nov, will register after Jumu'ah";
+  nt.onchange=()=>{v.notes=nt.value;post({action:"setvol",mob:v.mob,notes:nt.value,mobile:me.mobile,pin:me.pin}).catch(()=>{})};h.appendChild(nt);
+  h.appendChild(el("h2",null,"Messages sent"));
+  const mine=D.log.filter(x=>x.mob===v.mob).slice().reverse();
+  if(!mine.length)h.appendChild(el("p","note","No messages logged yet."));
+  else{const hl=el("div","hist");mine.forEach(x=>{const r=el("div");r.append(el("span",null,x.type+" · "+x.lang),el("span","note",nice(x.at)+(x.by?" · "+x.by:"")));hl.appendChild(r)});h.appendChild(hl)}
+  m.appendChild(h)}
+function inviteView(m){
+  const back=el("button","link","‹ All volunteers");back.onclick=()=>{view="list";render()};m.appendChild(back);
+  const c=el("form","card");c.noValidate=true;
+  c.append(el("h3",null,"Invite someone new"),el("p","note","Adds them to the Volunteers tab with Status ‘Invited’. When they register, the same row is used and they don't need a referrer."));
+  // v2.3: from the phone's contacts – pick (where the phone allows it) or paste a shared contact
+  const pc=el("div","card");pc.style.cssText="background:#fbf8f0;gap:8px";
+  pc.append(el("b",null,"From your contacts"),el("p","note","In your Contacts app open the person → Share → as text → Copy, then paste here. You can paste several contacts together."));
+  const pa=el("textarea");pa.rows=3;pa.placeholder="Paste contact(s) here";pc.appendChild(pa);
+  const many=el("div");pc.appendChild(many);
+  let pickBtn=null;if("contacts" in navigator&&"select" in navigator.contacts){pickBtn=el("button","btn ghost","📇 Pick from contacts");pickBtn.type="button";pc.insertBefore(pickBtn,pa)}
+  c.appendChild(pc);
+  const f=(l,t,a)=>{const w=el("label","f",l),i=el("input");i.type=t;Object.assign(i,a||{});w.appendChild(i);c.appendChild(w);return i};
+  const n=f("Name","text",{maxLength:60}),mo=f("Mobile","tel",{inputMode:"tel",maxLength:14}),ar=f("Area (optional)","text",{maxLength:80,placeholder:"e.g. Park Circus"});
+  let lang="Hinglish";const seg=el("div","seg");["English","Hinglish"].forEach(l=>{const b=el("button",l===lang?"on":null,l);b.type="button";
+    b.onclick=()=>{lang=l;seg.querySelectorAll("button").forEach(x=>x.className=x.textContent===l?"on":"")};seg.appendChild(b)});
+  c.append(el("span","note","Language"),seg);
+  const s=el("p","msg");s.hidden=true;const go=el("button","btn","Add and write the invitation");go.type="submit";c.append(s,go);
+  const useList=list=>{many.textContent="";list=list.filter((x,i,a)=>x.mob&&a.findIndex(y=>y.mob===x.mob)===i);
+    if(!list.length){many.appendChild(el("p","msg err","No 10-digit mobile number found in what you pasted."));return}
+    if(list.length===1){n.value=list[0].name;mo.value=list[0].mob;many.appendChild(el("p","msg","Filled in below ✓"));return}
+    const ls=el("div","list");list.forEach(x=>{const ex=D.vols.find(v=>v.mob===x.mob);const r=el("div","item");r.style.cursor="default";
+      const mid=el("span");mid.append(el("b",null,x.name||"(no name)"),el("small",null,x.mob+(ex?" · already in list ("+ex.status+")":"")));r.append(el("span","av Invited",initials(x.name)),mid,el("span"));ls.appendChild(r)});
+    const todo=list.filter(x=>!D.vols.some(v=>v.mob===x.mob)&&x.name);
+    const all=el("button","btn gold","Invite these "+todo.length);all.type="button";all.disabled=!todo.length;
+    all.onclick=async()=>{all.disabled=true;let k=0;for(const x of todo){all.textContent="Adding "+(++k)+" of "+todo.length+"…";
+        try{const r=await post({action:"invite",name:x.name,mob:x.mob,area:"",lang,mobile:me.mobile,pin:me.pin});if(r.ok)D.vols=r.vols}catch(e){}}
+      toast=todo.length+" added as Invited. Open each one to send the invitation.";view="list";tab="vols";filter="invite";render();scrollTo(0,0)};
+    many.append(ls,all)};
+  pa.oninput=()=>useList(parseContacts(pa.value));
+  if(pickBtn)pickBtn.onclick=async()=>{try{const r=await navigator.contacts.select(["name","tel"],{multiple:true});
+      useList([].concat(...r.map(x=>(x.tel||[]).map(t=>({name:(x.name||[])[0]||"",mob:cleanMob(t)})))))}
+    catch(e){pickBtn.hidden=true;many.textContent="";many.appendChild(el("p","note","Your phone doesn't allow picking here. Please paste instead."))}};
+  c.onsubmit=async ev=>{ev.preventDefault();const mob=cleanMob(mo.value);s.hidden=false;
+    if(!n.value.trim()||!mob){s.className="msg err";s.textContent="Please enter the name and a 10-digit mobile number.";return}
+    const ex=D.vols.find(v=>v.mob===mob);if(ex){s.className="msg err";s.textContent=ex.name+" is already in the list ("+ex.status+").";
+      const o=el("button","btn ghost","Open "+ex.name);o.type="button";o.onclick=()=>{cur=mob;draft=null;view="person";render()};c.appendChild(o);return}
+    go.disabled=true;s.className="msg";s.textContent="Adding…";
+    try{const r=await post({action:"invite",name:n.value.trim(),mob,area:ar.value.trim(),lang,mobile:me.mobile,pin:me.pin});
+      if(r.ok){D.vols=r.vols;cur=mob;draft=null;view="person";render();scrollTo(0,0);return}
+      s.className="msg err";s.textContent=r.error==="exists"?"This mobile is already in the Volunteers tab.":"Couldn't add. Please try again."}
+    catch(e){s.className="msg err";s.textContent="Couldn't connect. Try again."}
+    go.disabled=false};
+  m.appendChild(c)}
+
+/* ---------- v2.3: Activity (thank contributors + monthly reminders) ---------- */
+function activityView(m){
+  const A=D.activity||[],R=(D.reminders||[]);
+  const g=el("div","stages");g.style.gridTemplateColumns="repeat(2,minmax(0,1fr))";
+  const t1=el("div","stage"+(A.length?" hot":""));t1.append(el("b",null,String(A.length)),el("span",null,"To thank (new timings & masajid)"));
+  const t2=el("div","stage"+(R.some(r=>!r.sent)?" hot":""));t2.append(el("b",null,String(R.filter(r=>!r.sent).length)),el("span",null,"Monthly reminders due"));
+  g.append(t1,t2);m.appendChild(g);
+  if(!D.settings["Gemini API key"])m.appendChild(el("p","note","Tip: paste a Gemini API key in the ‘Message settings’ tab so board photos are read accurately."));
+  m.appendChild(el("h2",null,"New activity · last 30 days"));
+  if(!A.length)m.appendChild(el("p","list empty","Nothing new to thank. Alhamdulillah."));
+  A.forEach(it=>{
+    const c=el("div","card act");let lang=it.lang||"Hinglish";
+    const top=el("div","top"),who=el("div");who.append(el("b",null,it.name||"(no name)"),el("small",null,[it.mob,it.pub?"Public":it.status,nice(it.day)].filter(Boolean).join(" · ")));
+    top.append(el("span","av "+(it.pub?"Invited":"Approved"),initials(it.name)),who);c.appendChild(top);
+    it.masajid.forEach(x=>{const b=el("div","mj"),h=el("b",null,x.name);b.appendChild(h);if(x.isNew)b.appendChild(el("span","new","NEW"));
+      const ul=el("ul");x.changes.forEach(ch=>ul.appendChild(el("li",null,ch.name+": "+(ch.was?fmt(ch.was)+" → ":"")+fmt(ch.to))));b.appendChild(ul);c.appendChild(b)});
+    (it.photos||[]).forEach(p=>{const a=el("a","phlink","📷 Board photo · "+p.masjid);a.href=p.url;a.target="_blank";a.rel="noopener";c.appendChild(a)});
+    const allNew=it.masajid.every(x=>x.isNew),names=it.masajid.map(x=>x.name);
+    const txt=()=>String(D.settings[(allNew?"Thanks: new masjid":"Thanks: timings")+" ("+lang+")"]||"").replace(/\{NAME\}/g,it.name||"").replace(/\{MASJID\}/g,club(names,lang));
+    const seg=el("div","seg"),bub=el("div","chat small"),ta=el("textarea");ta.value=txt();const bb=el("div","bubble");bb.appendChild(ta);bub.appendChild(bb);
+    ["English","Hinglish"].forEach(l=>{const b=el("button",l===lang?"on":null,l);b.type="button";b.onclick=()=>{lang=l;seg.querySelectorAll("button").forEach(x=>x.className=x.textContent===l?"on":"");ta.value=txt();upd()};seg.appendChild(b)});
+    const send=el("a","btn wa","Say thanks on WhatsApp");send.target="_blank";send.rel="noopener";
+    const upd=()=>{if(it.mob)send.href=waHref(it.mob,ta.value)};ta.oninput=upd;upd();
+    if(!it.mob){send.setAttribute("aria-disabled","true");c.appendChild(el("p","note","No mobile number saved for this contributor."))}
+    const skip=el("button","btn ghost","Skip, no thanks");skip.type="button";
+    const gone=(type)=>{ack(type,[{about:it.about,name:it.name,mob:it.mob,status:it.status}],type==="Thanks"?lang:"");D.activity=D.activity.filter(x=>x.about!==it.about);
+      toast=type==="Thanks"?"Thank-you sent to "+it.name+". Press Send in WhatsApp.":"Skipped.";setTimeout(render,type==="Thanks"?300:0)};
+    send.onclick=()=>gone("Thanks");skip.onclick=()=>gone("Skipped");
+    const row=el("div","row2");row.append(send,skip);
+    c.append(seg,bub,row);m.appendChild(c)});
+  if(A.length>1){const sa=el("button","link","Skip all "+A.length+" (no thanks)");sa.onclick=()=>{if(!sa.dataset.c){sa.dataset.c="1";sa.textContent="Sure? Tap again to skip all";return}
+    ack("Skipped",A.map(it=>({about:it.about,name:it.name,mob:it.mob,status:it.status})));D.activity=[];toast="All skipped.";render()};m.appendChild(sa)}
+  photosSection(m);
+  contribSection(m);
+  // monthly reminders (same list as the email on the 1st)
+  m.appendChild(el("h2",null,"Monthly reminders · "+MON[new Date().getMonth()]));
+  m.appendChild(el("p","note","Volunteers whose masajid were not updated or confirmed for over a month."));
+  if(!R.length)m.appendChild(el("p","list empty","No reminders due. Every masjid was updated in the last month."));
+  R.slice().sort((a,b)=>a.sent-b.sent).forEach(r=>{const c=el("div","card act"+(r.sent?" done":""));
+    const top=el("div","top"),who=el("div");who.append(el("b",null,r.name),el("small",null,r.mob+(r.sent?" · Reminder sent ✓":"")));top.append(el("span","av",initials(r.name)),who);c.appendChild(top);
+    const b=el("div","mj"),ul=el("ul");r.masajid.forEach(x=>ul.appendChild(el("li",null,x.name+" · last update "+nice(x.last))));b.appendChild(ul);c.appendChild(b);
+    if(!r.sent){const a=el("a","btn wa","Send reminder on WhatsApp");a.target="_blank";a.rel="noopener";a.href=waHref(r.mob,r.text);
+      a.onclick=()=>{ack("Monthly reminder",[{about:r.about,name:r.name,mob:r.mob,status:"Approved"}],"Hinglish");r.sent=true;setTimeout(()=>{toast="Reminder logged for "+r.name+".";render()},300)};c.appendChild(a)}
+    m.appendChild(c)})}
+const fmt=t=>{const [h,mi]=String(t||"").split(":").map(Number);if(isNaN(h))return String(t||"");return((h%12)||12)+":"+String(mi||0).padStart(2,"0")+(h<12?" am":" pm")};
+
+/* ---------- v2.4: timing-board photos sent by the public ---------- */
+const T12=t=>t?fmt(t):"";
+// "5:15 am" / "1:30 pm" / "13:30" → "05:15" / "13:30" (the server only accepts HH:MM) – v2.5 fix
+const to24=(v,k)=>{const m=String(v).trim().toLowerCase().match(/^(\d{1,2})\s*[:.]\s*(\d{2})\s*(am|pm|a|p)?$/);if(!m)return"";let h=Number(m[1]);const mi=Number(m[2]),ap=m[3]?m[3][0]:"";
+  if(mi>59||h>23)return"";if(ap==="p"&&h<12)h+=12;if(ap==="a"&&h===12)h=0;if(!ap&&k!=="fajr"&&h<11)h+=12;return String(h).padStart(2,"0")+":"+String(mi).padStart(2,"0")};
+function photosSection(m){const P=D.photos||[];if(!P.length)return;
+  m.appendChild(el("h2",null,"Board photos from the public · "+P.length));
+  m.appendChild(el("p","note","Check the photo, correct the times if needed, then Apply. Empty boxes are left as they are."));
+  P.forEach(p=>{const c=el("div","card act");
+    const top=el("div","top"),who=el("div");who.append(el("b",null,p.masjid),el("small",null,[p.by,p.mob,nice(p.at)].filter(Boolean).join(" · ")));
+    top.append(el("span","av Invited","📷"),who);c.appendChild(top);
+    const im=el("img","thumb");im.src="https://drive.google.com/thumbnail?id="+encodeURIComponent(p.file)+"&sz=w1000";im.alt="Timing board";im.onclick=()=>im.classList.toggle("big");
+    im.onerror=()=>{im.replaceWith(Object.assign(el("a","phlink","Open the photo ↗"),{href:p.url,target:"_blank",rel:"noopener"}))};c.appendChild(im);
+    c.appendChild(el("small","note",/^Not read/.test(p.src)?"The times could not be read. Type them from the photo.":"Times read by "+p.src+". Please check."));
+    const K=[["fajr","Fajr"],["zuhr","Zuhr"],["asr","Asr"],["isha","Isha"],["jumuah1","Jumu'ah 1"],["jumuah2","Jumu'ah 2"],["jumuah3","Jumu'ah 3"]];
+    const g=el("div","tgrid"),inp={};K.forEach(([k,l])=>{const w=el("label",null,l),i=el("input");i.value=T12(p.times[k]);i.placeholder="e.g. "+(k==="fajr"?"5:15 am":"1:30 pm");inp[k]=i;w.appendChild(i);g.appendChild(w)});
+    c.appendChild(g);
+    if(p.times.maghrib)c.appendChild(el("small","note","Maghrib on the board: "+T12(p.times.maghrib)+" (Maghrib is worked out from sunset; change the masjid's minutes in the volunteer app if needed)."));
+    const msg=el("p","msg");msg.hidden=true;
+    const ap=el("button","btn","Apply these times"),dm=el("button","btn ghost","Dismiss");ap.type=dm.type="button";
+    const done=async(dec)=>{try{await post({action:"photodone",row:p.row,decision:dec,mobile:me.mobile,pin:me.pin})}catch(e){}D.photos=D.photos.filter(x=>x.row!==p.row)};
+    ap.onclick=async()=>{const times={};let bad="";K.forEach(([k,l])=>{const v=inp[k].value.trim();if(!v)return;const t=to24(v,k);if(t)times[k]=t;else bad=l});
+      if(bad){msg.hidden=false;msg.className="msg err";msg.textContent="Please check the time for "+bad+" (e.g. 5:15 am).";return}
+      if(!Object.keys(times).length){msg.hidden=false;msg.className="msg err";msg.textContent="No times to apply. Type them, or Dismiss.";return}
+      ap.disabled=true;msg.hidden=false;msg.className="msg";msg.textContent="Saving…";
+      const today=new Date(Date.now()+330*6e4).toISOString().slice(0,10);
+      try{const r=await post({action:"update",id:p.id,from:today,times,mobile:me.mobile,pin:me.pin});
+        if(r.ok){await done("applied");toast="Timings of "+p.masjid+" updated from the photo.";render();return}
+        msg.className="msg err";msg.textContent=r.error==="notfound"?"This masjid is no longer in the list.":"Couldn't save ("+(r.error||"error")+"). Please check the times."}
+      catch(e){msg.className="msg err";msg.textContent="Couldn't connect. Try again."}
+      ap.disabled=false};
+    dm.onclick=async()=>{if(!dm.dataset.c){dm.dataset.c="1";dm.textContent="Sure? Tap again";return}await done("dismissed");toast="Photo dismissed.";render()};
+    const row=el("div","row2");row.append(ap,dm);c.append(msg,row);
+    if(p.mob){const wa=el("a","phlink","💬 Thank "+(p.by||"them")+" on WhatsApp");wa.target="_blank";wa.rel="noopener";
+      wa.href=waHref(p.mob,"Assalamoalaikum "+(p.by||"")+". "+p.masjid+" ke namaz timings board ki photo bhejne ke liye shukriya. Jazak Allahu Khairan.");c.appendChild(wa)}
+    m.appendChild(c)})}
+
+/* ---------- v2.5: top contributors – thank and ask permission to show the name ---------- */
+let cMonth=0;
+function contribSection(m){const C=D.contrib;if(!C)return;
+  m.appendChild(el("h2",null,"Top contributors"));
+  m.appendChild(el("p","note","Volunteers see the top 5 of "+C.shown+". Names show only for those who agreed; others show as ‘Br.’ + first letter."));
+  const seg=el("div","seg");C.months.forEach((mo,i)=>{const b=el("button",i===cMonth?"on":null,mo.name);b.type="button";b.onclick=()=>{cMonth=i;render()};seg.appendChild(b)});m.appendChild(seg);
+  const mo=C.months[cMonth];
+  if(!mo.list.length){m.appendChild(el("p","list empty","No counted updates in "+mo.name+" yet."));return}
+  mo.list.forEach((x,i)=>{const c=el("div","card act"),top=el("div","top"),who=el("div");
+    const st=x.board==="Yes"?"Agreed ✓ – name shown":x.board==="No"?"Prefers not – shown as ‘A volunteer’":"Not asked yet";
+    who.append(el("b",null,"#"+(i+1)+" "+x.name+" · "+x.count+" masjid"+(x.count===1?"":"s")),el("small",null,x.mob+" · "+st));top.append(el("span","av",initials(x.name)),who);c.appendChild(top);
+    const lang=x.lang||"Hinglish",txt=String(D.settings["Board permission ("+lang+")"]||"").replace(/\{NAME\}/g,x.name).replace(/\{MONTH\}/g,mo.name.split(" ")[0]).replace(/\{COUNT\}/g,x.count);
+    const row=el("div","row2"),wa=el("a","btn wa","Thank & ask on WhatsApp");wa.target="_blank";wa.rel="noopener";wa.href=waHref(x.mob,txt);
+    wa.onclick=()=>ack("Board permission",[{about:"board|"+mo.key+"|"+x.mob,name:x.name,mob:x.mob,status:"Approved"}],lang);row.appendChild(wa);c.appendChild(row);
+    const r2=el("div","row2");[["Yes","Agreed"],["No","Prefers not"]].forEach(([v,l])=>{const b=el("button","btn "+(x.board===v?"":"ghost"),l);b.type="button";
+      b.onclick=async()=>{b.disabled=true;try{const r=await post({action:"setvol",mob:x.mob,board:v,mobile:me.mobile,pin:me.pin});if(r.ok){C.months.forEach(M=>M.list.forEach(y=>{if(y.mob===x.mob)y.board=v}));toast=x.name+": "+(v==="Yes"?"name will be shown.":"will show as ‘A volunteer’.");render();return}}catch(e){}b.disabled=false};r2.appendChild(b)});
+    c.appendChild(r2);m.appendChild(c)})}
+
+/* ---------- v2.3: Masajid overview ---------- */
+function masajidView(m){
+  const M=D.masajid||[];
+  const F=[["all","All masajid",x=>true],["stale","Timings outdated (45+ days)",x=>x.stale],["daily","Only Jumu'ah (daily missing)",x=>!x.daily],
+    ["noowner","No volunteer looking after",x=>!x.owner],["maps","Not on Google Maps",x=>!x.onMaps],["check","Added by public, to check",x=>x.toCheck]];
+  const g=el("div","stages");
+  F.forEach(([k,l,f])=>{const n=M.filter(f).length,b=el("button","stage"+(mfilter===k?" on":"")+(k!=="all"&&n?" hot":""));b.type="button";b.append(el("b",null,String(n)),el("span",null,l));
+    b.onclick=()=>{mfilter=mfilter===k&&k!=="all"?"all":k;openM=null;render()};g.appendChild(b)});
+  m.appendChild(g);
+  const s=el("input");s.type="search";s.placeholder="Search masjid, area or pincode";s.value=mq;m.appendChild(s);
+  const head=el("h2"),box=el("div");m.append(head,box);
+  const draw=()=>{box.textContent="";const qq=mq.trim().toLowerCase(),f=F.find(x=>x[0]===mfilter);
+    let l=M.filter(f[2]);if(qq)l=M.filter(x=>(x.name+" "+x.address+" "+x.pincode).toLowerCase().includes(qq));
+    l=l.slice().sort((a,b)=>(a.last||"0").localeCompare(b.last||"0")||a.name.localeCompare(b.name));
+    head.textContent=(qq?"Search results":f[1])+" · "+l.length;
+    if(!l.length){box.appendChild(el("p","list empty",qq?"No masjid matches.":"None. Alhamdulillah."));return}
+    const ls=el("div","list");
+    l.forEach(x=>{const b=el("button","item");b.type="button";
+      const mid=el("span");mid.append(el("b",null,x.name),el("small",null,[x.address,x.pincode].filter(Boolean).join(" · ")),
+        el("small",null,x.last?"Updated "+nice(x.last)+(x.lastBy?" by "+x.lastBy:""):"Never updated"));
+      const iss=el("span","issues");if(x.stale)iss.appendChild(el("span","pill remind","Outdated"));if(!x.daily)iss.appendChild(el("span","pill pin","Only Jumu'ah"));
+      if(!x.owner)iss.appendChild(el("span","pill approve","No volunteer"));if(x.toCheck)iss.appendChild(el("span","pill invite","Public, to check"));mid.appendChild(iss);
+      b.append(el("span","av"+(x.stale?" Invited":""),initials(x.name.replace(/^masjid(-e)?\s+/i,""))),mid,el("span","note",openM===x.id?"▲":"▼"));
+      b.onclick=()=>{openM=openM===x.id?null:x.id;draw()};ls.appendChild(b);
+      if(openM===x.id){const d=el("div","mdet");
+        d.append(el("small","note",x.owner?"Looked after by "+(x.owner.name||"a volunteer")+" · "+x.owner.mob:"No volunteer looks after this masjid yet."),
+          el("small","note",(x.onMaps?"On Google Maps ✓":"Not on Google Maps yet")+" · ID "+x.id));
+        if(x.photo){const a=el("a","phlink","📷 Last board photo · "+nice(x.photo.at));a.href=x.photo.url;a.target="_blank";a.rel="noopener";d.appendChild(a)}
+        const row=el("div","row2");
+        if(x.owner){const a=el("a","btn wa","Ask "+(x.owner.name.split(" ")[0]||"volunteer")+": still same?");a.target="_blank";a.rel="noopener";a.href=waHref(x.owner.mob,x.check);row.appendChild(a)}
+        const o=el("a","btn ghost","Open its page ↗");o.href="index.html?m="+encodeURIComponent(x.id);o.target="_blank";o.rel="noopener";row.appendChild(o);
+        d.appendChild(row);ls.appendChild(d)}});
+    box.appendChild(ls)};
+  s.oninput=()=>{mq=s.value;openM=null;draw()};draw()}
+
+/* ---------- data ---------- */
+async function load(){render();
+  try{const r=await post({action:"admindata",mobile:me.mobile,pin:me.pin});
+    if(r.ok){D=r;$("sheetlink").innerHTML="";const a=el("a",null,"Open the sheet");a.href=r.sheetUrl;a.target="_blank";a.rel="noopener";$("sheetlink").append(a," · ");render();return}
+    me=null;saveMe();$("main").textContent="";$("main").appendChild(signIn(r.error==="notadmin"?"This page is for KMA admins only. Ask to be added in ‘Admin mobiles’.":"Please sign in again."))}
+  catch(e){$("main").innerHTML='<p class="note">Couldn\'t load. Check your internet and refresh.</p>'}}
+$("signout").onclick=()=>{me=null;D=null;saveMe();render()};
+let DEF=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();DEF=e;$("install").hidden=false});
+window.addEventListener("appinstalled",()=>{DEF=null;$("install").hidden=true});
+$("install").onclick=async()=>{if(!DEF)return;DEF.prompt();try{await DEF.userChoice}catch(e){}DEF=null;$("install").hidden=true};
+$("refresh").onclick=async()=>{$("refresh").textContent="Refreshing…";try{const rg=await navigator.serviceWorker.getRegistration();if(rg)await rg.update()}catch(e){}
+  try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};
+if(me)load();else render();
+</script>
+<script>if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
+</body>
+</html>
