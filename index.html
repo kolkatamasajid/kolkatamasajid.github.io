@@ -41,7 +41,7 @@
 })();
 </script>
 
-<!-- KMA Masajid Timings v2.9.2 · 9 Dec 2026 (GitHub Pages + PWA) · Developed by Faiz Anwar -->
+<!-- KMA Masajid Timings v2.9.3 · 9 Dec 2026 (GitHub Pages + PWA) · Developed by Faiz Anwar -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.js"></script>
 <style>
@@ -267,7 +267,7 @@ details.join[open]>summary{margin-bottom:4px}
   </div>
   <p class="note" id="intro">Jamaat times shared by KMA volunteers. Pick your masjid, mark it as yours, and get reminders.</p>
 </div>
-<p class="ver">v2.9.2 · 9 Dec 2026</p>
+<p class="ver">v2.9.3 · 9 Dec 2026</p>
 </div>
 <script>
 (function(){var q=new URLSearchParams(location.search);window.SITE_MODE=true;
@@ -1158,17 +1158,19 @@ function pinHintFor(id){const i=$(id);if(!i||!i.parentNode)return;const s=el("sm
 function pinOkOrWarn(p,say){if(!PIN||PIN[p]||PINWARN===p)return true;PINWARN=p;say("Pincode "+p+" isn't in our Kolkata & nearby list. Please check it. If it is correct, tap the button again.",true);return false}
 function nearestPin(lat,lng){let best=null,bd=1e9;for(const p in PIN){const e=PIN[p],d=hav(lat,lng,e[0],e[1]);if(d<bd){bd=d;best=p}}return best?{pin:best,d:bd}:null}
 // v2.9.2: ask for GPS first (precise); if that times out, accept a rough position
-function getPos(ok,fail){navigator.geolocation.getCurrentPosition(ok,()=>navigator.geolocation.getCurrentPosition(ok,fail,{enableHighAccuracy:false,timeout:10000,maximumAge:0}),{enableHighAccuracy:true,timeout:15000,maximumAge:0})}
+function getPos(ok,fail){navigator.geolocation.getCurrentPosition(ok,()=>navigator.geolocation.getCurrentPosition(ok,fail,{enableHighAccuracy:false,timeout:20000,maximumAge:600000}),{enableHighAccuracy:true,timeout:10000,maximumAge:0})}
 function setNear(n){NEAR=n;if(n){view="masjid";open="__all";qe=null;cfm=null;edit=null;$("q").value=""}$("nearnote").textContent=n?"Nearest first"+(n.name?" · from "+n.name:"")+". Masajid with no saved location come after."+(n.acc>500?" Your phone gave only a rough position (about "+(Math.round(n.acc/100)/10)+" km off). Turn on GPS / precise location for better results.":""):"";$("nearbtn").textContent=n?"📍 Near me ✕":"📍 Near me";$("nearbox").hidden=true;$("nearbox").textContent="";render()}
 $("nearbtn").onclick=()=>{if(NEAR){setNear(null);return}
   const box=$("nearbox");box.hidden=false;box.textContent="Finding your location… (a few seconds)";
   const fallback=msg=>{box.textContent="";box.appendChild(el("p","note",msg+" Type your pincode instead:"));const r=el("div","bar"),i=el("input");i.inputMode="numeric";i.maxLength=6;i.placeholder="e.g. 700017";i.style.maxWidth="160px";
     const g=el("button","btn","Show");g.type="button";const err=el("p","msg err");err.hidden=true;
-    g.onclick=()=>{const p=i.value.trim();if(PIN&&PIN[p])setNear({lat:PIN[p][0],lng:PIN[p][1],name:PIN[p][2]});else{err.hidden=false;err.textContent="This pincode isn't in our list."}};r.append(i,g);box.append(r,err)};
+    g.onclick=()=>{const p=i.value.trim(),ms=DATA?DATA.masajid.filter(m=>m.pincode===p&&m.lat!=null&&m.lng!=null):[];
+      if(ms.length)setNear({lat:ms.reduce((a,m)=>a+m.lat,0)/ms.length,lng:ms.reduce((a,m)=>a+m.lng,0)/ms.length,name:"pincode "+p});
+      else{err.hidden=false;err.textContent="No masjid with a saved location in "+(p||"that pincode")+". Try a neighbouring pincode."}};r.append(i,g);box.append(r,err)};
   if(!navigator.geolocation){fallback("Location is not available on this phone.");return}
   getPos(pos=>{const lat=pos.coords.latitude,lng=pos.coords.longitude,n=PIN?nearestPin(lat,lng):null;
       if(PIN&&(!n||n.d>60)){fallback("You seem to be outside the Kolkata area.");return}
-      setNear({lat,lng,name:"",acc:pos.coords.accuracy||0})},()=>fallback("Couldn't get your location (allow location for this site to use it)."))};
+      setNear({lat,lng,name:"",acc:pos.coords.accuracy||0})},er=>fallback(er&&er.code===1?"Location is blocked for this site. In Chrome tap the lock icon next to the address, then Permissions, then Location, then Allow. (In the installed app: phone Settings, Apps, Permissions, Location.)":"Couldn't get your location. Try near a window or outdoors."))};
 // Home opens the KMA website in an in-app view: tell people how to come back (first 5 taps)
 $("navhome").onclick=ev=>{const a=ev.currentTarget;if(a.dataset.go)return;let n=0;try{n=Number(localStorage.getItem("km-homehint")||0)}catch(e){}
   if(n>=5)return;ev.preventDefault();try{localStorage.setItem("km-homehint",String(n+1))}catch(e){}
