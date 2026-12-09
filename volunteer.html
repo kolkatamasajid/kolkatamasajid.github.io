@@ -1129,8 +1129,8 @@ function toolBar(){const w=el("div","bar");w.style.cssText="justify-content:flex
     ib.onclick=async()=>{if(KMI.def){await KMI.install()}else{toast="On iPhone: tap Share, then Add to Home Screen.";render()}};w.appendChild(ib)}
   return w}
 /* ---------- v2.8: pincode list (validity + area name + position) and "Near me" ---------- */
-let PIN=null,NEAR=null,PINWARN="";
-fetch("pincodes.json").then(r=>r.ok?r.json():null).then(j=>{if(j&&(j.pins||j)){PIN=j.pins||j;if(DATA&&!edit&&!qe)render()}}).catch(()=>{});
+let PIN=null,NEAR=null,PINWARN="",NEARON=false;
+fetch("pincodes.json").then(r=>r.ok?r.json():null).then(j=>{if(j&&(j.pins||j)){PIN=j.pins||j;NEARON=j.near!==false;if(DATA&&!edit&&!qe)render()}}).catch(()=>{});
 const hav=(a,b,c,d)=>{const R=6371,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
 const nd=m=>{const e=PIN&&NEAR&&PIN[m.pincode];return e?hav(NEAR.lat,NEAR.lng,e[0],e[1]):Infinity};
 const nearSort=l=>NEAR?l.slice().sort((a,b)=>nd(a)-nd(b)||a.name.localeCompare(b.name)):l;
