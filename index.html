@@ -41,7 +41,7 @@
 })();
 </script>
 
-<!-- KMA Masajid Timings v2.9.3 · 9 Dec 2026 (GitHub Pages + PWA) · Developed by Faiz Anwar -->
+<!-- KMA Masajid Timings v2.9.4 · 9 Dec 2026 (GitHub Pages + PWA) · Developed by Faiz Anwar -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.js"></script>
 <style>
@@ -267,7 +267,7 @@ details.join[open]>summary{margin-bottom:4px}
   </div>
   <p class="note" id="intro">Jamaat times shared by KMA volunteers. Pick your masjid, mark it as yours, and get reminders.</p>
 </div>
-<p class="ver">v2.9.3 · 9 Dec 2026</p>
+<p class="ver">v2.9.4 · 9 Dec 2026</p>
 </div>
 <script>
 (function(){var q=new URLSearchParams(location.search);window.SITE_MODE=true;
@@ -1158,10 +1158,14 @@ function pinHintFor(id){const i=$(id);if(!i||!i.parentNode)return;const s=el("sm
 function pinOkOrWarn(p,say){if(!PIN||PIN[p]||PINWARN===p)return true;PINWARN=p;say("Pincode "+p+" isn't in our Kolkata & nearby list. Please check it. If it is correct, tap the button again.",true);return false}
 function nearestPin(lat,lng){let best=null,bd=1e9;for(const p in PIN){const e=PIN[p],d=hav(lat,lng,e[0],e[1]);if(d<bd){bd=d;best=p}}return best?{pin:best,d:bd}:null}
 // v2.9.2: ask for GPS first (precise); if that times out, accept a rough position
-function getPos(ok,fail){navigator.geolocation.getCurrentPosition(ok,()=>navigator.geolocation.getCurrentPosition(ok,fail,{enableHighAccuracy:false,timeout:20000,maximumAge:600000}),{enableHighAccuracy:true,timeout:10000,maximumAge:0})}
-function setNear(n){NEAR=n;if(n){view="masjid";open="__all";qe=null;cfm=null;edit=null;$("q").value=""}$("nearnote").textContent=n?"Nearest first"+(n.name?" · from "+n.name:"")+". Masajid with no saved location come after."+(n.acc>500?" Your phone gave only a rough position (about "+(Math.round(n.acc/100)/10)+" km off). Turn on GPS / precise location for better results.":""):"";$("nearbtn").textContent=n?"📍 Near me ✕":"📍 Near me";$("nearbox").hidden=true;$("nearbox").textContent="";render()}
+function getPos(ok,fail){let best=null,done=false,err=null,w,t;
+  const fin=()=>{if(done)return;done=true;try{navigator.geolocation.clearWatch(w)}catch(e){}clearTimeout(t);
+    if(best)ok(best);else if(err&&err.code===1)fail(err);else navigator.geolocation.getCurrentPosition(ok,fail,{enableHighAccuracy:false,timeout:15000,maximumAge:600000})};
+  w=navigator.geolocation.watchPosition(p=>{if(!best||p.coords.accuracy<best.coords.accuracy)best=p;if(p.coords.accuracy<=100)fin()},e=>{err=e;if(e.code===1)fin()},{enableHighAccuracy:true,maximumAge:0,timeout:25000});
+  t=setTimeout(fin,20000)}
+function setNear(n){NEAR=n;if(n){view="masjid";open="__all";qe=null;cfm=null;edit=null;$("q").value=""}$("nearnote").textContent=n?"Nearest first"+(n.name?" · from "+n.name:"")+". Masajid with no saved location come after."+(n.acc?(n.acc>500?" Your phone gave only a rough position (about "+(Math.round(n.acc/100)/10)+" km off). Try outdoors or near a window and tap Near me again.":" Position accurate to about "+Math.round(n.acc)+" m."):""):"";$("nearbtn").textContent=n?"📍 Near me ✕":"📍 Near me";$("nearbox").hidden=true;$("nearbox").textContent="";render()}
 $("nearbtn").onclick=()=>{if(NEAR){setNear(null);return}
-  const box=$("nearbox");box.hidden=false;box.textContent="Finding your location… (a few seconds)";
+  const box=$("nearbox");box.hidden=false;box.textContent="Finding your exact position… (up to 20 seconds)";
   const fallback=msg=>{box.textContent="";box.appendChild(el("p","note",msg+" Type your pincode instead:"));const r=el("div","bar"),i=el("input");i.inputMode="numeric";i.maxLength=6;i.placeholder="e.g. 700017";i.style.maxWidth="160px";
     const g=el("button","btn","Show");g.type="button";const err=el("p","msg err");err.hidden=true;
     g.onclick=()=>{const p=i.value.trim(),ms=DATA?DATA.masajid.filter(m=>m.pincode===p&&m.lat!=null&&m.lng!=null):[];
