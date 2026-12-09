@@ -41,7 +41,7 @@
 })();
 </script>
 
-<!-- KMA Masajid Timings v2.9 · 9 Dec 2026 (GitHub Pages + PWA) · Developed by Faiz Anwar -->
+<!-- KMA Masajid Timings v2.9.1 · 9 Dec 2026 (GitHub Pages + PWA) · Developed by Faiz Anwar -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.js"></script>
 <style>
@@ -267,7 +267,7 @@ details.join[open]>summary{margin-bottom:4px}
   </div>
   <p class="note" id="intro">Jamaat times shared by KMA volunteers. Pick your masjid, mark it as yours, and get reminders.</p>
 </div>
-<p class="ver">v2.9 · 9 Dec 2026</p>
+<p class="ver">v2.9.1 · 9 Dec 2026</p>
 </div>
 <script>
 (function(){var q=new URLSearchParams(location.search);window.SITE_MODE=true;
@@ -1157,7 +1157,7 @@ function pinHintFor(id){const i=$(id);if(!i||!i.parentNode)return;const s=el("sm
   i.addEventListener("input",upd);upd()}
 function pinOkOrWarn(p,say){if(!PIN||PIN[p]||PINWARN===p)return true;PINWARN=p;say("Pincode "+p+" isn't in our Kolkata & nearby list. Please check it. If it is correct, tap the button again.",true);return false}
 function nearestPin(lat,lng){let best=null,bd=1e9;for(const p in PIN){const e=PIN[p],d=hav(lat,lng,e[0],e[1]);if(d<bd){bd=d;best=p}}return best?{pin:best,d:bd}:null}
-function setNear(n){NEAR=n;$("nearnote").textContent=n?"Nearest first"+(n.name?" · from "+n.name:"")+". Masajid with no saved location come after.":"";$("nearbtn").textContent=n?"📍 Near me ✕":"📍 Near me";$("nearbox").hidden=true;$("nearbox").textContent="";render()}
+function setNear(n){NEAR=n;if(n){view="masjid";open="__all";qe=null;cfm=null;edit=null;$("q").value=""}$("nearnote").textContent=n?"Nearest first"+(n.name?" · from "+n.name:"")+". Masajid with no saved location come after.":"";$("nearbtn").textContent=n?"📍 Near me ✕":"📍 Near me";$("nearbox").hidden=true;$("nearbox").textContent="";render()}
 $("nearbtn").onclick=()=>{if(NEAR){setNear(null);return}
   const box=$("nearbox");box.hidden=false;box.textContent="Finding your location…";
   const fallback=msg=>{box.textContent="";box.appendChild(el("p","note",msg+" Type your pincode instead:"));const r=el("div","bar"),i=el("input");i.inputMode="numeric";i.maxLength=6;i.placeholder="e.g. 700017";i.style.maxWidth="160px";
