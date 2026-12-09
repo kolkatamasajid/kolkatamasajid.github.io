@@ -3,7 +3,7 @@
  "name": "KMA Volunteers",
  "short_name": "KMA Volunteer",
  "start_url": "./volunteer.html",
- "scope": "./",
+ "scope": "./volunteer.html",
  "display": "standalone",
  "orientation": "portrait",
  "background_color": "#fdfaf3",

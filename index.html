@@ -9,8 +9,39 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<style>.kminst{background:#fbf3dc;border-bottom:2px solid #d4af37;padding:10px 14px;font-size:13.5px;display:flex;flex-direction:column;gap:6px;color:#1f2a24;font-family:"Segoe UI",Tahoma,system-ui,sans-serif}.kminst b{color:#004d26;font-size:14.5px}.kmrow{display:flex;gap:8px;flex-wrap:wrap}.kmgo{font:inherit;font-weight:700;border:0;border-radius:10px;padding:8px 14px;background:#004d26;color:#fff;cursor:pointer}.kmno{font:inherit;font-weight:600;border:1px solid #e3d6b4;border-radius:10px;padding:8px 12px;background:#fff;color:#004d26;cursor:pointer}</style>
+<script>
+/* KMA common v2.8: 30 s time-out for every call to the script, install helper, first-visit install banner */
+(function(){
+ var of=window.fetch.bind(window);
+ window.fetch=function(u,o){o=o||{};try{if(String(u).indexOf("script.google.com")>-1&&!o.signal&&!o.keepalive&&window.AbortController){var c=new AbortController(),ms=/"action":"photo/.test(String(o.body||""))?90000:30000,t=setTimeout(function(){c.abort()},ms);o=Object.assign({},o,{signal:c.signal});return of(u,o).finally(function(){clearTimeout(t)})}}catch(e){}return of(u,o)};
+ var ua=navigator.userAgent,K=window.KMI={def:null,kind:"public",ios:/iPhone|iPad|iPod/i.test(ua),mobile:/Android|iPhone|iPad|iPod/i.test(ua),
+   standalone:(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true};
+ function ch(){try{window.dispatchEvent(new Event("kmi-change"))}catch(e){}}
+ K.install=function(){var d=K.def;if(!d)return Promise.resolve();K.def=null;ch();try{d.prompt();return d.userChoice.catch(function(){})}catch(e){return Promise.resolve()}};
+ window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();K.def=e;ch()});
+ window.addEventListener("appinstalled",function(){K.def=null;K.standalone=true;ch()});
+ var KEY="km-inst-"+K.kind,b=null;
+ var TXT={"public":["Install Kolkata Namaz Timings","Free · no Play Store · no APK · installs in seconds. It works like a website, so nothing harmful is installed."],
+   vol:["Install KMA Volunteers on your phone","Quick access to update timings. Free, installs in seconds, no Play Store needed."]}[K.kind]||["Install this app",""];
+ function snoozed(){try{return Number(localStorage.getItem(KEY)||0)>Date.now()}catch(e){return false}}
+ function snooze(d){try{localStorage.setItem(KEY,String(Date.now()+d*864e5))}catch(e){}if(b){b.remove();b=null}}
+ function btn(cls,txt,fn){var x=document.createElement("button");x.type="button";x.className=cls;x.textContent=txt;x.onclick=fn;return x}
+ function show(){
+  if(K.standalone||snoozed()||b)return;var sh=document.querySelector(".shell");if(!sh)return;
+  b=document.createElement("div");b.className="kminst";
+  var t=document.createElement("b");t.textContent=TXT[0];var sp=document.createElement("span"),row=document.createElement("div");row.className="kmrow";
+  if(K.def){sp.textContent=TXT[1];row.appendChild(btn("kmgo","⬇ Install",function(){K.install().then(function(){if(K.standalone)snooze(365)})}))}
+  else if(K.ios)sp.textContent=TXT[1]+" On iPhone: tap Share, then Add to Home Screen.";
+  else sp.textContent=TXT[1]+" To install: tap the ⋮ menu of Chrome, then Install app (or Add to Home screen).";
+  row.appendChild(btn("kmno","Not now",function(){snooze(7)}));row.appendChild(btn("kmno","Already installed",function(){snooze(365)}));
+  b.appendChild(t);b.appendChild(sp);b.appendChild(row);sh.insertBefore(b,sh.firstChild)}
+ window.addEventListener("kmi-change",function(){if(b&&(K.standalone||(K.def&&!b.querySelector(".kmgo")))){b.remove();b=null}show()});
+ document.addEventListener("DOMContentLoaded",function(){if(K.def||K.ios)show();else if(K.mobile)setTimeout(show,4000)});
+})();
+</script>
 
-<!-- KMA Masajid Timings v2.7 · 8 Dec 2026 (GitHub Pages + PWA) · Developed by Faiz Anwar -->
+<!-- KMA Masajid Timings v2.8 · 8 Dec 2026 (GitHub Pages + PWA) · Developed by Faiz Anwar -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.js"></script>
 <style>
@@ -219,6 +250,8 @@ details.join[open]>summary{margin-bottom:4px}
 <div class="wrap">
   <div class="vtop" id="vtop"></div>
   <input id="q" type="search" placeholder="Search masjid name, area or pincode" aria-label="Search masjid">
+  <div class="bar" id="nearbar" hidden style="align-items:center"><button class="btn ghost" id="nearbtn" type="button">📍 Near me</button><span class="note" id="nearnote"></span></div>
+  <div id="nearbox" hidden></div>
   <div class="tabs" role="tablist" id="tabs">
     <a class="navhome" id="navhome" href="https://sites.google.com/view/kolkatamasajid/home" target="_blank" rel="noopener">🏠 KMA Home ↗</a>
     <button class="tab" role="tab" data-v="masjid" aria-selected="true">Masjid</button>
@@ -234,7 +267,7 @@ details.join[open]>summary{margin-bottom:4px}
   </div>
   <p class="note" id="intro">Jamaat times shared by KMA volunteers. Pick your masjid, mark it as yours, and get reminders.</p>
 </div>
-<p class="ver">v2.7 · 8 Dec 2026</p>
+<p class="ver">v2.8 · 8 Dec 2026</p>
 </div>
 <script>
 (function(){var q=new URLSearchParams(location.search);window.SITE_MODE=true;
@@ -319,6 +352,7 @@ function render(){
   else if(VOL)vt.appendChild(home());
   $("contrib").hidden=!!prefs.vol;
   if(VOL){vt.hidden=!prefs.vol;$("q").hidden=!prefs.vol}
+  $("nearbar").hidden=!PIN||!NEARON||(VOL&&!prefs.vol);
   const v=$("view");v.textContent="";
   if(!DATA)return;
   if(toast){v.appendChild(el("p","toast",toast));toast=""}
@@ -347,7 +381,7 @@ function renderMasjid(v){
       c.onclick=()=>{open=m.id;qe=null;cfm=null;render()};fc.appendChild(c)});v.appendChild(fc)}
   if(sel&&!q){v.appendChild(detail(sel));const b=el("button","btn ghost","Show all masajid");b.style.marginTop="12px";b.onclick=()=>{open="__all";render()};
     if(open!=="__all")v.appendChild(b);if(open!=="__all")return}
-  const list=DATA.masajid.filter(matches);
+  const list=nearSort(DATA.masajid.filter(matches));
   const mine=prefs.vol&&!q?(prefs.mine||[]).map(id=>DATA.masajid.find(x=>x.id===id)).filter(Boolean):[];
   if(mine.length){v.appendChild(el("h2","sect","My masajid (you updated these)"));v.appendChild(listOf(mine,()=>"",m=>{open=m.id;render()}));v.appendChild(el("h2","sect","All masajid"))}
   let h=null;if(q){h=el("div","hint quiet");if(list.length){h.appendChild(el("span",null,"Found your masjid with the correct timings? Alhamdulillah."));h.appendChild(el("span",null,"Not in the list, or a time is wrong? Please update timings."))}
@@ -362,7 +396,7 @@ function listOf(list,right,onPick){
   const box=el("div","list");
   if(!list.length){box.appendChild(el("p","note empty","No masjid matches your search."));return box}
   list.forEach(m=>{const b=el("button","item");const l=el("span");l.appendChild(el("b",null,m.name+mark(m)));
-    l.appendChild(el("small",null,[m.address,m.pincode].filter(Boolean).join(" · ")));
+    l.appendChild(el("small",null,[m.address,m.pincode,NEAR?kmTxt(nd(m)):""].filter(Boolean).join(" · ")));
     const r=prefs.vol&&view==="masjid"?el("span","editpill","Edit ›"):right(m);b.append(l,typeof r==="string"?el("span",r?"pill":"",r):r);b.onclick=()=>onPick(m);box.appendChild(b)});
   return box}
 function detail(m){
@@ -575,7 +609,7 @@ function suggestForm(){
     el("p","grow","Help our Community by keeping data Accurate. Earn Sadaqah Jariyah by helping others find a place to pray, In Sha Allah."),
     el("p","note","The masjid shows on the list straight away. KMA volunteers check it and add the daily timings."));
   const f=el("fieldset");f.appendChild(el("legend",null,"Masjid details"));
-  f.append(fld("Masjid name","s-name","text",edit.name||"",{maxLength:120}),fld("Address (street, area / locality)","s-addr","area",""),
+  f.append(fld("Masjid name","s-name","text",edit.name||"",{maxLength:120}),fld("Address, area or landmark (optional)","s-addr","area","",{placeholder:"e.g. Park Circus, near Tiljala Bridge"}),
     grid(fld("Pincode (6 digits)","s-pin","text",edit.pin||"",{inputMode:"numeric",maxLength:6}),fld("Google Maps link (optional)","s-maps","url","")));
   const hint=el("div","hint");hint.hidden=true;
   const t=el("fieldset");t.appendChild(el("legend",null,"Jumu'ah jamaat"));
@@ -596,11 +630,12 @@ function suggestForm(){
       nb.onclick=()=>{force=true;hint.hidden=true;if($("s-name").value.trim()&&/^\d{6}$/.test($("s-pin").value.trim()))c.requestSubmit()};hint.appendChild(nb)}};
   const check=()=>{force=false;const n=$("s-name").value.trim(),p=$("s-pin").value.trim();
     showList(n.length>=3?DATA.masajid.filter(x=>similar(x.name,n)&&(!p||!x.pincode||x.pincode===p)).slice(0,5):[],"Is it this one? It may already be on the list.",false)};
-  setTimeout(()=>{$("s-name").oninput=check;$("s-pin").oninput=check;check()},0);
+  setTimeout(()=>{$("s-name").oninput=check;$("s-pin").oninput=check;check();pinHintFor("s-pin")},0);
   const say=(x,err)=>{msg.hidden=false;msg.textContent=x;msg.classList.toggle("err",!!err)};
   c.onsubmit=async ev=>{ev.preventDefault();const val=id=>$(id).value.trim();
     if(val("s-name").length<3){say("Please enter the masjid name.",true);$("s-name").focus();return}
     if(!/^\d{6}$/.test(val("s-pin"))){say("Please enter a 6-digit pincode.",true);$("s-pin").focus();return}
+    if(!pinOkOrWarn(val("s-pin"),say))return;
     if(!val("s-jumuah1")){say("Please choose the time of Jumu'ah jamaat 1.",true);return}
     if(val("s-by").length<2||!cleanMob(val("s-mob"))){say("Please enter your name and a 10-digit mobile number.",true);$(val("s-by").length<2?"s-by":"s-mob").focus();return}
     const times={};["jumuah1","jumuah2","jumuah3"].forEach(k=>{if(val("s-"+k))times[k]=val("s-"+k)});
@@ -731,7 +766,7 @@ function renderToday(v){
   const now=ist(),ymd=ymdOf(now),nowMin=now.getUTCHours()*60+now.getUTCMinutes(),fri=isFri(ymd);
   const keys=["fajr","zuhr","asr","maghrib","isha"],names={fajr:"Fajr",zuhr:fri?"Zuhr/Jumu'ah":"Zuhr",asr:"Asr",maghrib:"Maghrib",isha:"Isha"};
   const ids=myIds(),rk=m=>{const i=ids.indexOf(m.id);return i<0?999:i};
-  const list=DATA.masajid.filter(matches).slice().sort((a,b)=>rk(a)-rk(b)||(a.pincode||"999999").localeCompare(b.pincode||"999999")||a.name.localeCompare(b.name));
+  const list=DATA.masajid.filter(matches).slice().sort((a,b)=>(NEAR?nd(a)-nd(b):0)||rk(a)-rk(b)||(a.pincode||"999999").localeCompare(b.pincode||"999999")||a.name.localeCompare(b.name));
   if(!list.length){v.appendChild(el("p","note empty","No masjid matches your search."));return}
   const rows=list.map(m=>{const d=dayTimes(m,ymd),o={};d.forEach(x=>o[x.k]=x.t);return{m,o}});
   const miss=rows.filter(x=>keys.some(k=>x.o[k]==null)).length;
@@ -739,7 +774,7 @@ function renderToday(v){
   if(miss)v.appendChild(Object.assign(el("p","hint",miss+(miss>1?" masajid have":" masjid has")+" missing times. Know one? Tap ＋ to add it."),{style:"margin:8px 0"}));
   const box=el("div","tscroll"),tb=el("table","tt"),hr=el("tr");
   [["Masjid"]].concat(keys.map(k=>[names[k]])).forEach(([h])=>hr.appendChild(el("th",null,h)));tb.appendChild(hr);
-  rows.forEach(({m,o})=>{const tr=el("tr"),n=el("td");const nb=el("b",null,m.name);if(mark(m))nb.appendChild(el("span","mk",mark(m)));n.append(nb,el("small",null,m.pincode||""));n.onclick=()=>goMasjid(m);tr.appendChild(n);
+  rows.forEach(({m,o})=>{const tr=el("tr"),n=el("td");const nb=el("b",null,m.name);if(mark(m))nb.appendChild(el("span","mk",mark(m)));n.append(nb,el("small",null,(m.pincode||"")+(NEAR&&nd(m)!==Infinity?" · "+kmTxt(nd(m)):"")));n.onclick=()=>goMasjid(m);tr.appendChild(n);
     const nk=keys.find(k=>o[k]!=null&&o[k]>nowMin);
     keys.forEach(k=>{const td=el("td",k===nk?"nx":null);
       if(o[k]==null){const b=el("button","plus","＋");b.setAttribute("aria-label","Add "+names[k]+" time for "+m.name);b.onclick=()=>needVol({mode:"qe",id:m.id,k});td.appendChild(b)}
@@ -758,7 +793,7 @@ function renderJumuah(v){
   if(f.multi)list=list.filter(x=>x.j.length>1);
   if(after!=null)list=list.filter(x=>x.j.some(t=>t>=after)).map(x=>({...x,key:x.j.find(t=>t>=after)}));
   else list=list.map(x=>({...x,key:f.multi?x.j[x.j.length-1]:x.j[0]}));
-  list.sort((a,b)=>a.key-b.key);
+  list.sort((a,b)=>(NEAR?nd(a.m)-nd(b.m):0)||a.key-b.key);
   if(!list.length){v.appendChild(el("p","note empty",after!=null?"No Jumu'ah jamaat found at or after "+fmt(after)+".":"No Jumu'ah timings found."));return}
   const ids=myIds(),mine=$("q").value.trim()?[]:list.filter(x=>ids.includes(x.m.id)),rest=mine.length?list.filter(x=>!ids.includes(x.m.id)):list;
   const right=m=>timeList(jumList(m.times||{},ymd),after);
@@ -870,7 +905,7 @@ function editor(){
   if(isAdd){
     const f=el("fieldset");f.appendChild(el("legend",null,"Masjid details"));
     f.append(fld("Masjid name","a-name","text",edit.name||"",{required:true,maxLength:120}),
-      fld("Full address","a-addr","area",SG.address||""),
+      fld("Address, area or landmark (optional)","a-addr","area",SG.address||"",{placeholder:"e.g. Park Circus, near Tiljala Bridge"}),
       grid(fld("Pincode (6 digits)","a-pin","text",edit.pin||"",{inputMode:"numeric",maxLength:6}),fld("Google Maps link (optional)","a-maps","url",SG.maps||"")));
     c.append(f,hint);
     const check=()=>{const n=$("a-name").value.trim(),p=$("a-pin").value.trim();hint.textContent="";
@@ -879,7 +914,7 @@ function editor(){
       hint.appendChild(el("b",null,"Is it one of these? Please update it instead of adding again."));
       near.forEach(x=>{const b=el("button","item");b.type="button";const l=el("span");l.append(el("b",null,x.name),el("small",null,[x.address,x.pincode].filter(Boolean).join(" · ")));
         b.append(l,el("span","pill","Update this"));b.onclick=()=>{edit={mode:"update",id:x.id};render()};hint.appendChild(b)})};
-    setTimeout(()=>{$("a-name").oninput=check;$("a-pin").oninput=check;check()},0);
+    setTimeout(()=>{$("a-name").oninput=check;$("a-pin").oninput=check;check();pinHintFor("a-pin")},0);
   }
   const d=el("fieldset");d.appendChild(el("legend",null,"Daily jamaat"));
   // photo times go first (marked 📷); the current time is remembered so a changed one is sent
@@ -926,7 +961,8 @@ function editor(){
     const p={action:edit.mode,id:edit.id,from:val("e-from"),eidDate:val("e-eiddate"),eidMoon:eidCh?($("e-eidmoon").checked?"1":"0"):"",times,gap:gapCh||isAdd?val("e-gap"):"",mobile:prefs.vol.mobile,pin:prefs.vol.pin,force};
     if(isAdd){p.masjid={name:val("a-name"),address:val("a-addr"),pincode:val("a-pin"),maps:val("a-maps")};
       if(p.masjid.name.length<3){say("Please enter the masjid name.",true);$("a-name").focus();return}
-      if(!/^\d{6}$/.test(p.masjid.pincode)){say("Please enter a 6-digit pincode.",true);$("a-pin").focus();return}}
+      if(!/^\d{6}$/.test(p.masjid.pincode)){say("Please enter a 6-digit pincode.",true);$("a-pin").focus();return}
+      if(!pinOkOrWarn(p.masjid.pincode,say))return;}
     else if(!Object.keys(times).length&&!gapCh&&!eidCh){say("Nothing has changed yet. Edit a time, then send.",true);return}
     send.disabled=true;say("Sending…");
     try{const res=await(await fetch(API,{method:"POST",body:JSON.stringify(p)})).json();
@@ -1082,19 +1118,39 @@ function jumEdit(m,ymd){
     finally{sv.disabled=false}};
   bar.append(sv,cn);p.append(msg,bar);
   setTimeout(()=>{try{p.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}},50);return p}
-const IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent),STANDALONE=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
-let DEFERRED=null;
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();DEFERRED=e;try{if(DATA)render()}catch(x){}});
-window.addEventListener("appinstalled",()=>{DEFERRED=null;try{render()}catch(x){}});
 async function refreshApp(){try{localStorage.removeItem("km-data")}catch(e){}
   try{const rg=await navigator.serviceWorker.getRegistration();if(rg)await rg.update()}catch(e){}
   try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
   location.reload()}
+window.addEventListener("kmi-change",()=>{try{if(DATA&&!edit&&!qe)render()}catch(x){}});
 function toolBar(){const w=el("div","bar");w.style.cssText="justify-content:flex-end;margin-top:8px";
   const rf=el("button","vbtn","⟳ Refresh");rf.type="button";rf.onclick=()=>{rf.disabled=true;rf.textContent="Refreshing…";refreshApp()};w.appendChild(rf);
-  if(!STANDALONE&&(DEFERRED||IOS)){const ib=el("button","vbtn","⬇ Install app");ib.type="button";
-    ib.onclick=async()=>{if(DEFERRED){DEFERRED.prompt();try{await DEFERRED.userChoice}catch(e){}DEFERRED=null;render()}else{toast="On iPhone: tap Share, then Add to Home Screen.";render()}};w.appendChild(ib)}
+  if(!KMI.standalone&&(KMI.def||KMI.ios)){const ib=el("button","vbtn","⬇ Install app");ib.type="button";
+    ib.onclick=async()=>{if(KMI.def){await KMI.install()}else{toast="On iPhone: tap Share, then Add to Home Screen.";render()}};w.appendChild(ib)}
   return w}
+/* ---------- v2.8: pincode list (validity + area name + position) and "Near me" ---------- */
+let PIN=null,NEAR=null,PINWARN="";
+fetch("pincodes.json").then(r=>r.ok?r.json():null).then(j=>{if(j&&(j.pins||j)){PIN=j.pins||j;if(DATA&&!edit&&!qe)render()}}).catch(()=>{});
+const hav=(a,b,c,d)=>{const R=6371,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+const nd=m=>{const e=PIN&&NEAR&&PIN[m.pincode];return e?hav(NEAR.lat,NEAR.lng,e[0],e[1]):Infinity};
+const nearSort=l=>NEAR?l.slice().sort((a,b)=>nd(a)-nd(b)||a.name.localeCompare(b.name)):l;
+const kmTxt=d=>d===Infinity?"":d<1?"under 1 km":"about "+Math.round(d)+" km";
+function pinHintFor(id){const i=$(id);if(!i||!i.parentNode)return;const s=el("small","note","");i.parentNode.appendChild(s);
+  const upd=()=>{const p=i.value.trim();s.textContent="";if(!PIN||!/^\d{6}$/.test(p))return;
+    s.textContent=PIN[p]?"✓ "+p+" · "+PIN[p][2]:"This pincode isn't in our Kolkata & nearby list. Please check it.";s.style.color=PIN[p]?"var(--accent)":"var(--warn)"};
+  i.addEventListener("input",upd);upd()}
+function pinOkOrWarn(p,say){if(!PIN||PIN[p]||PINWARN===p)return true;PINWARN=p;say("Pincode "+p+" isn't in our Kolkata & nearby list. Please check it. If it is correct, tap the button again.",true);return false}
+function nearestPin(lat,lng){let best=null,bd=1e9;for(const p in PIN){const e=PIN[p],d=hav(lat,lng,e[0],e[1]);if(d<bd){bd=d;best=p}}return best?{pin:best,d:bd}:null}
+function setNear(n){NEAR=n;$("nearnote").textContent=n?"Nearest to "+n.name+" first (approximate).":"";$("nearbtn").textContent=n?"📍 Near me ✕":"📍 Near me";$("nearbox").hidden=true;$("nearbox").textContent="";render()}
+$("nearbtn").onclick=()=>{if(NEAR){setNear(null);return}
+  const box=$("nearbox");box.hidden=false;box.textContent="Finding your location…";
+  const fallback=msg=>{box.textContent="";box.appendChild(el("p","note",msg+" Type your pincode instead:"));const r=el("div","bar"),i=el("input");i.inputMode="numeric";i.maxLength=6;i.placeholder="e.g. 700017";i.style.maxWidth="160px";
+    const g=el("button","btn","Show");g.type="button";const err=el("p","msg err");err.hidden=true;
+    g.onclick=()=>{const p=i.value.trim();if(PIN&&PIN[p])setNear({lat:PIN[p][0],lng:PIN[p][1],name:PIN[p][2]});else{err.hidden=false;err.textContent="This pincode isn't in our list."}};r.append(i,g);box.append(r,err)};
+  if(!navigator.geolocation){fallback("Location is not available on this phone.");return}
+  navigator.geolocation.getCurrentPosition(pos=>{const lat=pos.coords.latitude,lng=pos.coords.longitude,n=nearestPin(lat,lng);
+      if(!n||n.d>60){fallback("You seem to be outside the Kolkata area.");return}
+      setNear({lat,lng,name:PIN[n.pin][2]})},()=>fallback("Couldn't get your location (allow location for this site to use it)."),{enableHighAccuracy:false,timeout:12000,maximumAge:600000})};
 // Home opens the KMA website in an in-app view: tell people how to come back (first 5 taps)
 $("navhome").onclick=ev=>{const a=ev.currentTarget;if(a.dataset.go)return;let n=0;try{n=Number(localStorage.getItem("km-homehint")||0)}catch(e){}
   if(n>=5)return;ev.preventDefault();try{localStorage.setItem("km-homehint",String(n+1))}catch(e){}

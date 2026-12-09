@@ -3,7 +3,7 @@
  "name": "KMA Admin",
  "short_name": "KMA Admin",
  "start_url": "./admin.html",
- "scope": "./",
+ "scope": "./admin.html",
  "display": "standalone",
  "orientation": "portrait",
  "background_color": "#fdfaf3",

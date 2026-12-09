@@ -4,7 +4,8 @@ Static web pages for Kolkata Masajid Association. Data and logic stay in the Goo
 
 - `index.html` public timings
 - `volunteer.html` volunteers
-- `admin.html` admins (hidden address)
-- v2.7 · 8 Dec 2026
+- v2.8 · 8 Dec 2026
 
 Developed by Faiz Anwar.
+
+Pincode list: GeoNames postal codes (https://www.geonames.org, CC BY 4.0).
