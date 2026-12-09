@@ -42,7 +42,7 @@
 })();
 </script>
 
-<!-- KMA Masajid Timings v2.9.4 · 9 Dec 2026 (GitHub Pages + PWA) · Developed by Faiz Anwar -->
+<!-- KMA Masajid Timings v2.9.5 · 9 Dec 2026 (GitHub Pages + PWA) · Developed by Faiz Anwar -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.js"></script>
 <style>
@@ -268,7 +268,7 @@ details.join[open]>summary{margin-bottom:4px}
   </div>
   <p class="note" id="intro">Jamaat times shared by KMA volunteers. Pick your masjid, mark it as yours, and get reminders.</p>
 </div>
-<p class="ver">v2.9.4 · 9 Dec 2026</p>
+<p class="ver">v2.9.5 · 9 Dec 2026</p>
 </div>
 <script>
 (function(){var q=new URLSearchParams(location.search);window.VOL_ONLY=true;
@@ -1166,11 +1166,12 @@ function getPos(ok,fail){let best=null,done=false,err=null,w,t;
 function setNear(n){NEAR=n;if(n){view="masjid";open="__all";qe=null;cfm=null;edit=null;$("q").value=""}$("nearnote").textContent=n?"Nearest first"+(n.name?" · from "+n.name:"")+". Masajid with no saved location come after."+(n.acc?(n.acc>500?" Your phone gave only a rough position (about "+(Math.round(n.acc/100)/10)+" km off). Try outdoors or near a window and tap Near me again.":" Position accurate to about "+Math.round(n.acc)+" m."):""):"";$("nearbtn").textContent=n?"📍 Near me ✕":"📍 Near me";$("nearbox").hidden=true;$("nearbox").textContent="";render()}
 $("nearbtn").onclick=()=>{if(NEAR){setNear(null);return}
   const box=$("nearbox");box.hidden=false;box.textContent="Finding your exact position… (up to 20 seconds)";
-  const fallback=msg=>{box.textContent="";box.appendChild(el("p","note",msg+" Type your pincode instead:"));const r=el("div","bar"),i=el("input");i.inputMode="numeric";i.maxLength=6;i.placeholder="e.g. 700017";i.style.maxWidth="160px";
-    const g=el("button","btn","Show");g.type="button";const err=el("p","msg err");err.hidden=true;
-    g.onclick=()=>{const p=i.value.trim(),ms=DATA?DATA.masajid.filter(m=>m.pincode===p&&m.lat!=null&&m.lng!=null):[];
-      if(ms.length)setNear({lat:ms.reduce((a,m)=>a+m.lat,0)/ms.length,lng:ms.reduce((a,m)=>a+m.lng,0)/ms.length,name:"pincode "+p});
-      else{err.hidden=false;err.textContent="No masjid with a saved location in "+(p||"that pincode")+". Try a neighbouring pincode."}};r.append(i,g);box.append(r,err)};
+  const emb=window.self!==window.top;
+  const fallback=msg=>{box.textContent="";box.appendChild(el("p","note",msg));
+    box.appendChild(el("p","note","You can also type your area or pincode in the search box above."));
+    if(emb){const a=el("a","btn ghost","Open the full app ↗");a.href="https://kolkatamasajid.github.io/";a.target="_blank";a.rel="noopener";box.appendChild(a)}
+    try{$("q").scrollIntoView({block:"center"})}catch(e){}$("q").focus()};
+  if(emb){fallback("Location can't be used inside this page.");return}
   if(!navigator.geolocation){fallback("Location is not available on this phone.");return}
   getPos(pos=>{const lat=pos.coords.latitude,lng=pos.coords.longitude,n=PIN?nearestPin(lat,lng):null;
       if(PIN&&(!n||n.d>60)){fallback("You seem to be outside the Kolkata area.");return}
