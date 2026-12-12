@@ -43,7 +43,7 @@
 })();
 </script>
 
-<!-- KMA Masajid Timings v2.8 · 8 Dec 2026 · admin page (GitHub Pages) · Developed by Faiz Anwar -->
+<!-- KMA Masajid Timings v2.9 · 12 Dec 2026 · admin page (GitHub Pages) · Developed by Faiz Anwar -->
 <style>
 :root{--bg:#fdfaf3;--surface:#fff;--ink:#1f2a24;--muted:#5f6b63;--line:#efe7d6;--accent:#004d26;--gold:#a8831c;--gold2:#d4af37;--wheat:#f5deb3;--soft:#f4eedf;--warn:#a33a2c;--wa:#25d366;color-scheme:light}
 *{box-sizing:border-box}
@@ -85,6 +85,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu
 .av.Invited{background:var(--gold)}.av.Pending{background:#7b8f84}.av.Blocked{background:#9a8f86}
 .item b{display:block;color:var(--ink);line-height:1.25}
 .item small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35}
+.lchip{display:inline-block;margin-top:5px;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid var(--accent);color:var(--accent);background:#fff;cursor:pointer;white-space:nowrap}
 .pill{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;background:var(--soft);color:var(--accent)}
 .pill.invite,.pill.pin{background:#fbf0cf;color:#7d6112}
 .pill.remind{background:#fde8e4;color:var(--warn)}
@@ -156,7 +157,7 @@ footer a{color:var(--accent);font-weight:600}
   <div class="who" id="who" hidden><span id="whoname"></span><span class="hb"><button id="refresh">⟳ Refresh</button><button id="install" hidden>⬇ Install</button><button id="signout">Sign out</button></span></div>
 </header>
 <main id="main"><p class="note">Loading…</p></main>
-<footer><span id="sheetlink"></span>v2.8 · 8 Dec 2026 · Admins only</footer>
+<footer><span id="sheetlink"></span>v2.9 · 12 Dec 2026 · Admins only</footer>
 </div>
 <script>
 const API="https://script.google.com/macros/s/AKfycbxtBMomVhRYNrlOvbq5r-fJ0yT2zxkMPFhgwpdPkC_VcTmfQMbAImbnTPQAo0D8BuXCmw/exec";
@@ -172,6 +173,10 @@ let me=null;try{me=JSON.parse(localStorage.getItem("kma-admin")||"null")}catch(e
 const saveMe=()=>{try{me?localStorage.setItem("kma-admin",JSON.stringify(me)):localStorage.removeItem("kma-admin")}catch(e){}};
 let D=null,view="list",cur=null,filter="todo",q="",toast="",draft=null,tab="activity",mfilter="all",mq="",openM=null;
 try{tab=localStorage.getItem("kma-admin-tab")||"activity"}catch(e){}
+// v2.9: if Android closed the page while the contacts picker was open, come back to the invite screen
+try{const rs=JSON.parse(localStorage.getItem("kma-admin-resume")||"null");if(rs&&rs.v==="invite"&&Date.now()-rs.t<9e5&&me)view="invite";localStorage.removeItem("kma-admin-resume")}catch(e){}
+// the name shown on the top-contributors board for someone who did not agree: Br. + first letter (skips Md./Mohd.)
+const bshort=(n,t)=>{const T=/^s/i.test(t||"")?"Sr.":"Br.";const x=String(n||"").trim().replace(/^(br|sr|brother|sister|mr|mrs|ms|dr)\.?\s+/i,"");const p=x.split(/\s+/),sk=/^(md|mohd|mohammad|mohammed|mohamed|muhammad)\.?$/i;const w=p.find(y=>!sk.test(y))||p[0]||"";return T+" "+(w?w.charAt(0).toUpperCase()+".":"Volunteer")};
 const ack=(type,items,lang)=>fetch(API,{method:"POST",keepalive:true,body:JSON.stringify({action:"ack",type,lang:lang||"",items,mobile:me.mobile,pin:me.pin})}).catch(()=>{});
 const waHref=(mob,text)=>(isMobile?"https://wa.me/91"+mob+"?text=":"https://web.whatsapp.com/send?phone=91"+mob+"&text=")+encodeURIComponent(text);
 const club=(names,lang)=>names.length<2?names[0]||"":names.slice(0,-1).join(", ")+(lang==="English"?" and ":" aur ")+names[names.length-1];
@@ -255,6 +260,9 @@ function listView(m){
     l.forEach(v=>{const st=stage(v),b=el("button","item");b.type="button";
       const av=el("span","av "+v.status,initials(v.name)),mid=el("span");mid.append(el("b",null,v.name||"(no name)"),el("small",null,[v.mob,v.area].filter(Boolean).join(" · ")));
       if(v.last)mid.appendChild(el("small",null,"Last: "+v.last+(v.lastAt?" · "+nice(v.lastAt):"")));
+      const lc=el("span","lchip",(v.lang||"Hinglish")+" ⇄");lc.title="Tap to change the language of messages to this volunteer";
+      lc.onclick=ev=>{ev.stopPropagation();ev.preventDefault();const nl=(v.lang||"Hinglish")==="English"?"Hinglish":"English";v.lang=nl;lc.textContent=nl+" ⇄";
+        post({action:"setvol",mob:v.mob,lang:nl,mobile:me.mobile,pin:me.pin}).catch(()=>{})};mid.appendChild(lc);
       b.append(av,mid,el("span","pill "+st.k,st.label));b.onclick=()=>{cur=v.mob;draft=null;view="person";render();scrollTo(0,0)};ls.appendChild(b)});
     box.appendChild(ls)};
   draw();
@@ -279,6 +287,10 @@ function personView(m){
     ap.onclick=async()=>{if(!ap.dataset.c){ap.dataset.c="1";ap.textContent="Sure? Tap again to approve";return}ap.disabled=true;
       try{const r=await post({action:"approve",mob:v.mob,mobile:me.mobile,pin:me.pin});if(r.ok){D.vols=r.vols;draft=null;toast="Approved. PIN created. Now send the PIN + group message.";render();return}}catch(e){}
       ap.disabled=false;ap.textContent="Couldn't approve. Try again"};w.appendChild(ap);c.appendChild(w)}
+  if(v.status==="Approved"){const tr=el("div");tr.style.cssText="display:flex;flex-direction:column;gap:6px;margin-top:10px";
+    const ts=el("div","seg");["Br.","Sr."].forEach(l=>{const b=el("button",(v.title||"Br.")===l?"on":null,l);b.type="button";
+      b.onclick=()=>{v.title=l;post({action:"setvol",mob:v.mob,title:l,mobile:me.mobile,pin:me.pin}).catch(()=>{});render()};ts.appendChild(b)});
+    tr.append(el("span","note","Title on the top-contributors board"),ts);c.appendChild(tr)}
   m.appendChild(c);
   // compose
   if(!draft)draft={type:suggestType(v)||T_REM,lang:v.lang||"Hinglish",text:null};
@@ -327,7 +339,7 @@ function inviteView(m){
   pc.append(el("b",null,"From your contacts"),el("p","note","In your Contacts app open the person → Share → as text → Copy, then paste here. You can paste several contacts together."));
   const pa=el("textarea");pa.rows=3;pa.placeholder="Paste contact(s) here";pc.appendChild(pa);
   const many=el("div");pc.appendChild(many);
-  let pickBtn=null;if("contacts" in navigator&&"select" in navigator.contacts){pickBtn=el("button","btn ghost","📇 Pick from contacts");pickBtn.type="button";pc.insertBefore(pickBtn,pa)}
+  let pickBtn=null;if("contacts" in navigator&&"select" in navigator.contacts){pickBtn=el("button","btn ghost","📇 Pick from contacts");pickBtn.type="button";pc.insertBefore(pickBtn,pa);pc.insertBefore(el("span","note","The phone's contact list can take about a minute to appear. Wait for it before you search."),pa)}
   c.appendChild(pc);
   const f=(l,t,a)=>{const w=el("label","f",l),i=el("input");i.type=t;Object.assign(i,a||{});w.appendChild(i);c.appendChild(w);return i};
   const n=f("Name","text",{maxLength:60}),mo=f("Mobile","tel",{inputMode:"tel",maxLength:14}),ar=f("Area (optional)","text",{maxLength:80,placeholder:"e.g. Park Circus"});
@@ -347,9 +359,9 @@ function inviteView(m){
       toast=todo.length+" added as Invited. Open each one to send the invitation.";view="list";tab="vols";filter="invite";render();scrollTo(0,0)};
     many.append(ls,all)};
   pa.oninput=()=>useList(parseContacts(pa.value));
-  if(pickBtn)pickBtn.onclick=async()=>{try{const r=await navigator.contacts.select(["name","tel"],{multiple:true});
+  if(pickBtn)pickBtn.onclick=async()=>{try{try{localStorage.setItem("kma-admin-resume",JSON.stringify({v:"invite",t:Date.now()}))}catch(e){}const r=await navigator.contacts.select(["name","tel"],{multiple:true});try{localStorage.removeItem("kma-admin-resume")}catch(e){}
       useList([].concat(...r.map(x=>(x.tel||[]).map(t=>({name:(x.name||[])[0]||"",mob:cleanMob(t)})))))}
-    catch(e){pickBtn.hidden=true;many.textContent="";many.appendChild(el("p","note","Your phone doesn't allow picking here. Please paste instead."))}};
+    catch(e){try{localStorage.removeItem("kma-admin-resume")}catch(x){}pickBtn.hidden=true;many.textContent="";many.appendChild(el("p","note","Your phone doesn't allow picking here. Please paste instead."))}};
   c.onsubmit=async ev=>{ev.preventDefault();const mob=cleanMob(mo.value);s.hidden=false;
     if(!n.value.trim()||!mob){s.className="msg err";s.textContent="Please enter the name and a 10-digit mobile number.";return}
     const ex=D.vols.find(v=>v.mob===mob);if(ex){s.className="msg err";s.textContent=ex.name+" is already in the list ("+ex.status+").";
@@ -366,15 +378,15 @@ function inviteView(m){
 function activityView(m){
   const A=D.activity||[],R=(D.reminders||[]);
   const g=el("div","stages");g.style.gridTemplateColumns="repeat(2,minmax(0,1fr))";
-  const t1=el("div","stage"+(A.length?" hot":""));t1.append(el("b",null,String(A.length)),el("span",null,"To thank (new timings & masajid)"));
+  const t1=el("div","stage"+(A.length?" hot":""));t1.append(el("b",null,String(A.length)),el("span",null,"To thank (weekly, every Thursday)"));
   const t2=el("div","stage"+(R.some(r=>!r.sent)?" hot":""));t2.append(el("b",null,String(R.filter(r=>!r.sent).length)),el("span",null,"Monthly reminders due"));
   g.append(t1,t2);m.appendChild(g);
   if(!D.settings["Gemini API key"])m.appendChild(el("p","note","Tip: paste a Gemini API key in the ‘Message settings’ tab so board photos are read accurately."));
-  m.appendChild(el("h2",null,"New activity · last 30 days"));
-  if(!A.length)m.appendChild(el("p","list empty","Nothing new to thank. Alhamdulillah."));
+  m.appendChild(el("h2",null,"Weekly thanks"));m.appendChild(el("p","note","Every Thursday: one thank-you per volunteer for the week (Friday to Thursday), so they get a heads-up before Friday."));
+  if(!A.length)m.appendChild(el("p","list empty","Nothing to thank yet. This week's list appears on Thursday."));
   A.forEach(it=>{
     const c=el("div","card act");let lang=it.lang||"Hinglish";
-    const top=el("div","top"),who=el("div");who.append(el("b",null,it.name||"(no name)"),el("small",null,[it.mob,it.pub?"Public":it.status,nice(it.day)].filter(Boolean).join(" · ")));
+    const top=el("div","top"),who=el("div");who.append(el("b",null,it.name||"(no name)"),el("small",null,[it.mob,it.pub?"Public":it.status,"Week "+nice(it.from)+" to "+nice(it.day)].filter(Boolean).join(" · ")));
     top.append(el("span","av "+(it.pub?"Invited":"Approved"),initials(it.name)),who);c.appendChild(top);
     it.masajid.forEach(x=>{const b=el("div","mj"),h=el("b",null,x.name);b.appendChild(h);if(x.isNew)b.appendChild(el("span","new","NEW"));
       const ul=el("ul");x.changes.forEach(ch=>ul.appendChild(el("li",null,ch.name+": "+(ch.was?fmt(ch.was)+" → ":"")+fmt(ch.to))));b.appendChild(ul);c.appendChild(b)});
@@ -382,7 +394,8 @@ function activityView(m){
     const allNew=it.masajid.every(x=>x.isNew),names=it.masajid.map(x=>x.name);
     const txt=()=>String(D.settings[(allNew?"Thanks: new masjid":"Thanks: timings")+" ("+lang+")"]||"").replace(/\{NAME\}/g,it.name||"").replace(/\{MASJID\}/g,club(names,lang));
     const seg=el("div","seg"),bub=el("div","chat small"),ta=el("textarea");ta.value=txt();const bb=el("div","bubble");bb.appendChild(ta);bub.appendChild(bb);
-    ["English","Hinglish"].forEach(l=>{const b=el("button",l===lang?"on":null,l);b.type="button";b.onclick=()=>{lang=l;seg.querySelectorAll("button").forEach(x=>x.className=x.textContent===l?"on":"");ta.value=txt();upd()};seg.appendChild(b)});
+    ["English","Hinglish"].forEach(l=>{const b=el("button",l===lang?"on":null,l);b.type="button";b.onclick=()=>{lang=l;seg.querySelectorAll("button").forEach(x=>x.className=x.textContent===l?"on":"");ta.value=txt();upd();
+      if(it.mob){const vv=D.vols.find(x=>x.mob===it.mob);if(vv)vv.lang=l;post({action:"setvol",mob:it.mob,lang:l,mobile:me.mobile,pin:me.pin}).catch(()=>{})}};seg.appendChild(b)});
     const send=el("a","btn wa","Say thanks on WhatsApp");send.target="_blank";send.rel="noopener";
     const upd=()=>{if(it.mob)send.href=waHref(it.mob,ta.value)};ta.oninput=upd;upd();
     if(!it.mob){send.setAttribute("aria-disabled","true");c.appendChild(el("p","note","No mobile number saved for this contributor."))}
@@ -449,18 +462,21 @@ function photosSection(m){const P=D.photos||[];if(!P.length)return;
 let cMonth=0;
 function contribSection(m){const C=D.contrib;if(!C)return;
   m.appendChild(el("h2",null,"Top contributors"));
-  m.appendChild(el("p","note","Volunteers see the top 5 of "+C.shown+". Names show only for those who agreed; others show as ‘Br.’ + first letter."));
+  m.appendChild(el("p","note","Volunteers see the top 5 of "+C.shown+". Names show only for those who agreed; others show as Br./Sr. + first letter."));
   const seg=el("div","seg");C.months.forEach((mo,i)=>{const b=el("button",i===cMonth?"on":null,mo.name);b.type="button";b.onclick=()=>{cMonth=i;render()};seg.appendChild(b)});m.appendChild(seg);
   const mo=C.months[cMonth];
   if(!mo.list.length){m.appendChild(el("p","list empty","No counted updates in "+mo.name+" yet."));return}
   mo.list.forEach((x,i)=>{const c=el("div","card act"),top=el("div","top"),who=el("div");
-    const st=x.board==="Yes"?"Agreed ✓ – name shown":x.board==="No"?"Prefers not – shown as ‘A volunteer’":"Not asked yet";
+    const st=x.board==="Yes"?"Agreed ✓ – name shown":x.board==="No"?"Prefers not – shown as ‘"+bshort(x.name,x.title)+"’":"Not asked yet";
     who.append(el("b",null,"#"+(i+1)+" "+x.name+" · "+x.count+" masjid"+(x.count===1?"":"s")),el("small",null,x.mob+" · "+st));top.append(el("span","av",initials(x.name)),who);c.appendChild(top);
+    if(x.board==="Yes"||x.board==="No"){m.appendChild(c);return}                                   // already answered: no more buttons
     const lang=x.lang||"Hinglish",txt=String(D.settings["Board permission ("+lang+")"]||"").replace(/\{NAME\}/g,x.name).replace(/\{MONTH\}/g,mo.name.split(" ")[0]).replace(/\{COUNT\}/g,x.count);
+    const lseg=el("div","seg");["English","Hinglish"].forEach(l=>{const b=el("button",lang===l?"on":null,l);b.type="button";
+      b.onclick=()=>{x.lang=l;post({action:"setvol",mob:x.mob,lang:l,mobile:me.mobile,pin:me.pin}).catch(()=>{});render()};lseg.appendChild(b)});c.appendChild(lseg);
     const row=el("div","row2"),wa=el("a","btn wa","Thank & ask on WhatsApp");wa.target="_blank";wa.rel="noopener";wa.href=waHref(x.mob,txt);
     wa.onclick=()=>ack("Board permission",[{about:"board|"+mo.key+"|"+x.mob,name:x.name,mob:x.mob,status:"Approved"}],lang);row.appendChild(wa);c.appendChild(row);
     const r2=el("div","row2");[["Yes","Agreed"],["No","Prefers not"]].forEach(([v,l])=>{const b=el("button","btn "+(x.board===v?"":"ghost"),l);b.type="button";
-      b.onclick=async()=>{b.disabled=true;try{const r=await post({action:"setvol",mob:x.mob,board:v,mobile:me.mobile,pin:me.pin});if(r.ok){C.months.forEach(M=>M.list.forEach(y=>{if(y.mob===x.mob)y.board=v}));toast=x.name+": "+(v==="Yes"?"name will be shown.":"will show as ‘A volunteer’.");render();return}}catch(e){}b.disabled=false};r2.appendChild(b)});
+      b.onclick=async()=>{b.disabled=true;try{const r=await post({action:"setvol",mob:x.mob,board:v,mobile:me.mobile,pin:me.pin});if(r.ok){C.months.forEach(M=>M.list.forEach(y=>{if(y.mob===x.mob)y.board=v}));toast=x.name+": "+(v==="Yes"?"name will be shown.":"will show as ‘"+bshort(x.name,x.title)+"’.");render();return}}catch(e){}b.disabled=false};r2.appendChild(b)});
     c.appendChild(r2);m.appendChild(c)})}
 
 /* ---------- v2.3: Masajid overview ---------- */
