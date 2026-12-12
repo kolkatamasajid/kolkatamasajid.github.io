@@ -517,7 +517,7 @@ function masajidView(m){
 /* ---------- data ---------- */
 async function load(){render();
   try{const r=await post({action:"admindata",mobile:me.mobile,pin:me.pin});
-    if(r.ok){D=r;$("sheetlink").innerHTML="";const a=el("a",null,"Open the sheet");a.href=r.sheetUrl;a.target="_blank";a.rel="noopener";$("sheetlink").append(a," · ");render();return}
+    if(r.ok){D=r;$("sheetlink").innerHTML="";const a=el("a",null,"Open the sheet");a.href=r.sheetUrl;a.target="_blank";a.rel="noopener";const vs=el("a",null,"📊 Visitors");vs.href="https://kolkatamasajid.goatcounter.com";vs.target="_blank";vs.rel="noopener";$("sheetlink").append(a," · ",vs," · ");render();return}
     me=null;saveMe();$("main").textContent="";$("main").appendChild(signIn(r.error==="notadmin"?"This page is for KMA admins only. Ask to be added in ‘Admin mobiles’.":"Please sign in again."))}
   catch(e){$("main").innerHTML='<p class="note">Couldn\'t load. Check your internet and refresh.</p>'}}
 $("signout").onclick=()=>{me=null;D=null;saveMe();render()};
