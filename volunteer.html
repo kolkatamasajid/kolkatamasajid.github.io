@@ -42,7 +42,7 @@
 })();
 </script>
 
-<!-- KMA Masajid Timings v2.9.5 · 9 Dec 2026 (GitHub Pages + PWA) · Developed by Faiz Anwar -->
+<!-- KMA Masajid Timings v2.10 · 18 Dec 2026 (GitHub Pages + PWA) · Developed by Faiz Anwar -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.js"></script>
 <style>
@@ -235,6 +235,13 @@ table.tt{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;f
 .board li:nth-child(1) span:first-child::before{content:"🥇"}.board li:nth-child(2) span:first-child::before{content:"🥈"}.board li:nth-child(3) span:first-child::before{content:"🥉"}.board li:nth-child(4) span:first-child::before{content:"4."}.board li:nth-child(5) span:first-child::before{content:"5."}
 .board li.me{font-weight:700;color:var(--accent)}
 .board .you{font-size:13px;color:var(--muted)}
+.wake{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.wake b.t{color:var(--accent);font-size:14px}
+.wake .step{display:flex;align-items:center;justify-content:center;gap:16px}
+.wake .step button{width:44px;height:44px;border-radius:50%;border:1px solid var(--accent);background:var(--surface);color:var(--accent);font:inherit;font-size:22px;font-weight:700;cursor:pointer}
+.wake .clk{font-size:30px;font-weight:700;color:var(--ink);min-width:150px;text-align:center}
+.wake .clk small{font-size:15px;font-weight:600}
+.wake hr{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
 /* v2.2: register button on the volunteer sign-in page */
 details.join>summary{list-style:none;display:block;text-align:center;font-weight:700;color:#fff;border-radius:10px;padding:11px 14px;border:1px solid #a8831c;
   background:linear-gradient(180deg,#d4af37,#a8831c);box-shadow:0 4px 0 #7d6112,0 6px 12px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.35)}
@@ -269,7 +276,7 @@ details.join[open]>summary{margin-bottom:4px}
   </div>
   <p class="note" id="intro">Jamaat times shared by KMA volunteers. Pick your masjid, mark it as yours, and get reminders.</p>
 </div>
-<p class="ver">v2.9.5 · 9 Dec 2026</p>
+<p class="ver">v2.10 · 18 Dec 2026</p>
 </div>
 <script>
 (function(){var q=new URLSearchParams(location.search);window.VOL_ONLY=true;
@@ -365,7 +372,7 @@ function render(){
     if(VD&&VD.sugg&&VD.sugg.length&&!edit&&!qe&&!sugOpen&&(!open||open==="__all")&&!$("q").value.trim()){const n=VD.sugg.length,b=el("button","btn ghost",n===1?"1 new masjid added by the public ›":n+" new masajid added by the public ›");
       b.onclick=()=>{sugOpen=true;render();toTop()};v.appendChild(b)}
     if(sugOpen&&!edit){v.appendChild(sugView());return}
-    if(VD&&VD.board&&!edit&&!qe&&(!open||open==="__all")&&!$("q").value.trim()&&view==="masjid")v.appendChild(boardCard(VD.board))}
+    if(VD&&VD.board&&!edit&&!qe&&(!open||open==="__all")&&!$("q").value.trim()&&view==="masjid"){v.appendChild(wakeCard());v.appendChild(boardCard(VD.board))}}
   if(edit&&edit.mode==="qe"){open=edit.id;view="masjid";qe={id:edit.id,k:edit.k};edit=null}
   if(edit&&edit.mode==="pick"){edit=null;view="masjid";open="__all";qe=null}
   if(edit&&edit.mode==="confirm"){open=edit.id;view="masjid";cfm=edit.id;edit=null} // v2.0: ask before saving
@@ -836,6 +843,30 @@ function photoPicker(cls,onFile){const w=el("div","bar");
     inp.onchange=()=>{const f=inp.files&&inp.files[0];inp.value="";if(f)onFile(f)};w.append(b,inp)});
   return w}
 // v2.5: top contributors of the month (names only with permission, others "A volunteer")
+/* ---------- v2.10: Wake up for Fajr (phone alarm and/or a wake-up call requested on WhatsApp) ---------- */
+function wakeCard(){
+  const W=prefs.wake=prefs.wake||{min:270};if(typeof W.min!=="number"||W.min<120||W.min>420)W.min=270;
+  const c=el("div","wake");c.appendChild(el("b","t","⏰ Wake up for Fajr"));
+  const t12=m=>{const h=Math.floor(m/60),mm=m%60;return[((h%12)||12)+":"+String(mm).padStart(2,"0"),h<12?"am":"pm"]};
+  const clk=el("div","clk"),draw=()=>{const [a,b]=t12(W.min);clk.textContent=a+" ";clk.appendChild(el("small",null,b))};
+  let upd=()=>{};const mk=(l,d,lab)=>{const b=el("button",null,l);b.type="button";b.setAttribute("aria-label",lab);b.onclick=()=>{W.min=Math.max(120,Math.min(420,W.min+d));save();draw();upd()};return b};
+  const st=el("div","step");st.append(mk("−",-5,"5 minute pehle"),clk,mk("+",5,"5 minute baad"));draw();
+  c.append(el("span","note","Kitne baje uthna hai? − aur + se 5-5 minute badaliye."),st);
+  const al=el("button","btn ghost","Set an alarm on my phone");al.type="button";
+  al.onclick=()=>{const h=Math.floor(W.min/60),m=W.min%60;W.alarmAt=Date.now();save();
+    if(/Android/i.test(navigator.userAgent)){location.href="intent:#Intent;action=android.intent.action.SET_ALARM;i.android.intent.extra.alarm.HOUR="+h+";i.android.intent.extra.alarm.MINUTES="+m+";S.android.intent.extra.alarm.MESSAGE=Fajr;end";return}
+    const p=n=>String(n).padStart(2,"0"),d=new Date(),ds=d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"T"+p(h)+p(m)+"00";
+    const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//KMA//Fajr//EN","BEGIN:VEVENT","UID:kma-fajr-"+Date.now()+"@kolkatamasajid","DTSTAMP:"+ds,"DTSTART:"+ds,"DURATION:PT15M","RRULE:FREQ=DAILY","SUMMARY:Fajr","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Fajr","TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download="Fajr-alarm.ics";document.body.appendChild(a);a.click();a.remove()};
+  c.appendChild(al);
+  if(W.alarmAt&&Date.now()-W.alarmAt>6048e5)c.appendChild(el("span","note","⚠ Aapka alarm ek hafte se purana hai. Fajr ka waqt badalta rehta hai, alarm dobara set kar lijiye."));
+  const num=VD&&VD.wake&&VD.wake.number;
+  if(num){c.appendChild(el("hr"));
+    const go=el("a","btn","Ask for a wake-up call on WhatsApp");go.target="_blank";go.rel="noopener";
+    upd=()=>{const [a,b]=t12(W.min);go.href="https://wa.me/91"+num+"?text="+encodeURIComponent("Assalamoalaikum. Mujhe Fajr ke liye wake-up call chahiye.\nNaam: "+prefs.vol.name+"\nMobile: "+prefs.vol.mobile+"\nKitne baje uthna hai: "+a+" "+b)};
+    upd();go.onclick=upd;
+    c.append(go,el("span","note","Call ka waqt sunrise badalne ke saath takreeban 5 minute khisakta rehta hai. Hata'ne ke liye WhatsApp par STOP bhej dijiye."))}
+  return c}
 function boardCard(B){const c=el("div","board");c.appendChild(el("b","t","🏆 Top contributors · "+B.month));
   if(!B.top.length){c.appendChild(el("span","you","No updates counted yet this month. Be the first, In Sha Allah!"));return c}
   const ol=el("ol");B.top.forEach(x=>{const li=el("li",x.me?"me":null);li.append(el("span",null,x.name+(x.me?" (you)":"")),el("span",null,x.count+" masjid"+(x.count===1?"":"s")));ol.appendChild(li)});c.appendChild(ol);

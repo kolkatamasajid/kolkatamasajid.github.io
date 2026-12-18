@@ -178,6 +178,8 @@ try{const rs=JSON.parse(localStorage.getItem("kma-admin-resume")||"null");if(rs&
 // the name shown on the top-contributors board for someone who did not agree: Br. + first letter (skips Md./Mohd.)
 const bshort=(n,t)=>{const T=/^s/i.test(t||"")?"Sr.":"Br.";const x=String(n||"").trim().replace(/^(br|sr|brother|sister|mr|mrs|ms|dr)\.?\s+/i,"");const p=x.split(/\s+/),sk=/^(md|mohd|mohammad|mohammed|mohamed|muhammad)\.?$/i;const w=p.find(y=>!sk.test(y))||p[0]||"";return T+" "+(w?w.charAt(0).toUpperCase()+".":"Volunteer")};
 const ack=(type,items,lang)=>fetch(API,{method:"POST",keepalive:true,body:JSON.stringify({action:"ack",type,lang:lang||"",items,mobile:me.mobile,pin:me.pin})}).catch(()=>{});
+// v2.10: every message to volunteers starts with the KMA mark (sheet: Message settings > Message prefix; empty = none)
+const pfx=t=>{const p=D&&D.settings&&D.settings["Message prefix"],x=p==null?"🕌 *KMA*":String(p).trim();t=String(t||"");return x&&t.indexOf(x)!==0?x+"\n"+t:t};
 const waHref=(mob,text)=>(isMobile?"https://wa.me/91"+mob+"?text=":"https://web.whatsapp.com/send?phone=91"+mob+"&text=")+encodeURIComponent(text);
 const club=(names,lang)=>names.length<2?names[0]||"":names.slice(0,-1).join(", ")+(lang==="English"?" and ":" aur ")+names[names.length-1];
 
@@ -194,7 +196,7 @@ function stage(v){
 const suggestType=v=>({invite:T_INV,remind:T_REM,pin:T_PIN,approve:"",done:"",none:""})[stage(v).k];
 function template(v,type,lang){const S=D.settings,L=" ("+lang+")";
   const key=type===T_INV?"Invitation"+L:type===T_PIN?"PIN + group"+L:(v.status==="Approved"?"Reminder: join group":"Reminder: register")+L;
-  return String(S[key]||"").replace(/\{NAME\}/g,v.name||"").replace(/\{PIN\}/g,v.pin||"{PIN}")
+  return pfx(String(S[key]||"")).replace(/\{NAME\}/g,v.name||"").replace(/\{PIN\}/g,v.pin||"{PIN}")
     .replace(/\{REG_LINK\}/g,S["Registration link"]||"").replace(/\{GROUP_LINK\}/g,S["WhatsApp group link"]||"{GROUP_LINK}")}
 // "Share contact as text" / vCard → [{name, mob}]
 function parseContacts(t){const out=[];let name="";
@@ -392,7 +394,7 @@ function activityView(m){
       const ul=el("ul");x.changes.forEach(ch=>ul.appendChild(el("li",null,ch.name+": "+(ch.was?fmt(ch.was)+" → ":"")+fmt(ch.to))));b.appendChild(ul);c.appendChild(b)});
     (it.photos||[]).forEach(p=>{const a=el("a","phlink","📷 Board photo · "+p.masjid);a.href=p.url;a.target="_blank";a.rel="noopener";c.appendChild(a)});
     const allNew=it.masajid.every(x=>x.isNew),names=it.masajid.map(x=>x.name);
-    const txt=()=>String(D.settings[(allNew?"Thanks: new masjid":"Thanks: timings")+" ("+lang+")"]||"").replace(/\{NAME\}/g,it.name||"").replace(/\{MASJID\}/g,club(names,lang));
+    const txt=()=>pfx(String(D.settings[(allNew?"Thanks: new masjid":"Thanks: timings")+" ("+lang+")"]||"").replace(/\{NAME\}/g,it.name||"").replace(/\{MASJID\}/g,club(names,lang)));
     const seg=el("div","seg"),bub=el("div","chat small"),ta=el("textarea");ta.value=txt();const bb=el("div","bubble");bb.appendChild(ta);bub.appendChild(bb);
     ["English","Hinglish"].forEach(l=>{const b=el("button",l===lang?"on":null,l);b.type="button";b.onclick=()=>{lang=l;seg.querySelectorAll("button").forEach(x=>x.className=x.textContent===l?"on":"");ta.value=txt();upd();
       if(it.mob){const vv=D.vols.find(x=>x.mob===it.mob);if(vv)vv.lang=l;post({action:"setvol",mob:it.mob,lang:l,mobile:me.mobile,pin:me.pin}).catch(()=>{})}};seg.appendChild(b)});
@@ -416,7 +418,7 @@ function activityView(m){
   R.slice().sort((a,b)=>a.sent-b.sent).forEach(r=>{const c=el("div","card act"+(r.sent?" done":""));
     const top=el("div","top"),who=el("div");who.append(el("b",null,r.name),el("small",null,r.mob+(r.sent?" · Reminder sent ✓":"")));top.append(el("span","av",initials(r.name)),who);c.appendChild(top);
     const b=el("div","mj"),ul=el("ul");r.masajid.forEach(x=>ul.appendChild(el("li",null,x.name+" · last update "+nice(x.last))));b.appendChild(ul);c.appendChild(b);
-    if(!r.sent){const a=el("a","btn wa","Send reminder on WhatsApp");a.target="_blank";a.rel="noopener";a.href=waHref(r.mob,r.text);
+    if(!r.sent){const a=el("a","btn wa","Send reminder on WhatsApp");a.target="_blank";a.rel="noopener";a.href=waHref(r.mob,pfx(r.text));
       a.onclick=()=>{ack("Monthly reminder",[{about:r.about,name:r.name,mob:r.mob,status:"Approved"}],"Hinglish");r.sent=true;setTimeout(()=>{toast="Reminder logged for "+r.name+".";render()},300)};c.appendChild(a)}
     m.appendChild(c)})}
 const fmt=t=>{const [h,mi]=String(t||"").split(":").map(Number);if(isNaN(h))return String(t||"");return((h%12)||12)+":"+String(mi||0).padStart(2,"0")+(h<12?" am":" pm")};
@@ -455,7 +457,7 @@ function photosSection(m){const P=D.photos||[];if(!P.length)return;
     dm.onclick=async()=>{if(!dm.dataset.c){dm.dataset.c="1";dm.textContent="Sure? Tap again";return}await done("dismissed");toast="Photo dismissed.";render()};
     const row=el("div","row2");row.append(ap,dm);c.append(msg,row);
     if(p.mob){const wa=el("a","phlink","💬 Thank "+(p.by||"them")+" on WhatsApp");wa.target="_blank";wa.rel="noopener";
-      wa.href=waHref(p.mob,"Assalamoalaikum "+(p.by||"")+". "+p.masjid+" ke namaz timings board ki photo bhejne ke liye shukriya. Jazak Allahu Khairan.");c.appendChild(wa)}
+      wa.href=waHref(p.mob,pfx("Assalamoalaikum "+(p.by||"")+". "+p.masjid+" ke namaz timings board ki photo bhejne ke liye shukriya. Jazak Allahu Khairan."));c.appendChild(wa)}
     m.appendChild(c)})}
 
 /* ---------- v2.5: top contributors – thank and ask permission to show the name ---------- */
@@ -470,7 +472,7 @@ function contribSection(m){const C=D.contrib;if(!C)return;
     const st=x.board==="Yes"?"Agreed ✓ – name shown":x.board==="No"?"Prefers not – shown as ‘"+bshort(x.name,x.title)+"’":"Not asked yet";
     who.append(el("b",null,"#"+(i+1)+" "+x.name+" · "+x.count+" masjid"+(x.count===1?"":"s")),el("small",null,x.mob+" · "+st));top.append(el("span","av",initials(x.name)),who);c.appendChild(top);
     if(x.board==="Yes"||x.board==="No"){m.appendChild(c);return}                                   // already answered: no more buttons
-    const lang=x.lang||"Hinglish",txt=String(D.settings["Board permission ("+lang+")"]||"").replace(/\{NAME\}/g,x.name).replace(/\{MONTH\}/g,mo.name.split(" ")[0]).replace(/\{COUNT\}/g,x.count);
+    const lang=x.lang||"Hinglish",txt=pfx(String(D.settings["Board permission ("+lang+")"]||"").replace(/\{NAME\}/g,x.name).replace(/\{MONTH\}/g,mo.name.split(" ")[0]).replace(/\{COUNT\}/g,x.count));
     const lseg=el("div","seg");["English","Hinglish"].forEach(l=>{const b=el("button",lang===l?"on":null,l);b.type="button";
       b.onclick=()=>{x.lang=l;post({action:"setvol",mob:x.mob,lang:l,mobile:me.mobile,pin:me.pin}).catch(()=>{});render()};lseg.appendChild(b)});c.appendChild(lseg);
     const row=el("div","row2"),wa=el("a","btn wa","Thank & ask on WhatsApp");wa.target="_blank";wa.rel="noopener";wa.href=waHref(x.mob,txt);
@@ -508,7 +510,7 @@ function masajidView(m){
           el("small","note",(x.onMaps?"KMA link on Google Maps ✓":"KMA link not added to Google Maps yet")+" · ID "+x.id));
         if(x.photo){const a=el("a","phlink","📷 Last board photo · "+nice(x.photo.at));a.href=x.photo.url;a.target="_blank";a.rel="noopener";d.appendChild(a)}
         const row=el("div","row2");
-        if(x.owner){const a=el("a","btn wa","Ask "+(x.owner.name.split(" ")[0]||"volunteer")+": still same?");a.target="_blank";a.rel="noopener";a.href=waHref(x.owner.mob,x.check);row.appendChild(a)}
+        if(x.owner){const a=el("a","btn wa","Ask "+(x.owner.name.split(" ")[0]||"volunteer")+": still same?");a.target="_blank";a.rel="noopener";a.href=waHref(x.owner.mob,pfx(x.check));row.appendChild(a)}
         const o=el("a","btn ghost","Open its page ↗");o.href="index.html?m="+encodeURIComponent(x.id);o.target="_blank";o.rel="noopener";row.appendChild(o);
         d.appendChild(row);ls.appendChild(d)}});
     box.appendChild(ls)};
