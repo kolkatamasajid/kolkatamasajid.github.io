@@ -43,7 +43,7 @@
 })();
 </script>
 
-<!-- KMA Masajid Timings v2.12 · 20 Dec 2026 · admin page (GitHub Pages) · Developed by Faiz Anwar -->
+<!-- KMA Masajid Timings v2.13 · 21 Dec 2026 · admin page (GitHub Pages) · Developed by Faiz Anwar -->
 <style>
 :root{--bg:#fdfaf3;--surface:#fff;--ink:#1f2a24;--muted:#5f6b63;--line:#efe7d6;--accent:#004d26;--gold:#a8831c;--gold2:#d4af37;--wheat:#f5deb3;--soft:#f4eedf;--warn:#a33a2c;--wa:#25d366;color-scheme:light}
 *{box-sizing:border-box}
@@ -157,7 +157,7 @@ footer a{color:var(--accent);font-weight:600}
   <div class="who" id="who" hidden><span id="whoname"></span><span class="hb"><button id="refresh">⟳ Refresh</button><button id="install" hidden>⬇ Install</button><button id="signout">Sign out</button></span></div>
 </header>
 <main id="main"><p class="note">Loading…</p></main>
-<footer><span id="sheetlink"></span>v2.12 · 20 Dec 2026 · Admins only</footer>
+<footer><span id="sheetlink"></span>v2.13 · 21 Dec 2026 · Admins only</footer>
 </div>
 <script>
 const API="https://script.google.com/macros/s/AKfycbxtBMomVhRYNrlOvbq5r-fJ0yT2zxkMPFhgwpdPkC_VcTmfQMbAImbnTPQAo0D8BuXCmw/exec";
@@ -493,7 +493,7 @@ function masajidView(m){
   const s=el("input");s.type="search";s.placeholder="Search masjid, area or pincode";s.value=mq;m.appendChild(s);
   const head=el("h2"),box=el("div");m.append(head,box);
   const draw=()=>{box.textContent="";const qq=mq.trim().toLowerCase(),f=F.find(x=>x[0]===mfilter);
-    let l=M.filter(f[2]);if(qq)l=M.filter(x=>(x.name+" "+x.address+" "+x.pincode).toLowerCase().includes(qq));
+    let l=M.filter(f[2]);if(qq)l=M.filter(x=>(x.name+" "+(x.aka||"")+" "+x.address+" "+x.pincode).toLowerCase().includes(qq));
     l=l.slice().sort((a,b)=>(a.last||"0").localeCompare(b.last||"0")||a.name.localeCompare(b.name));
     head.textContent=(qq?"Search results":f[1])+" · "+l.length;
     if(!l.length){box.appendChild(el("p","list empty",qq?"No masjid matches.":"None. Alhamdulillah."));return}
@@ -512,9 +512,27 @@ function masajidView(m){
         const row=el("div","row2");
         if(x.owner){const a=el("a","btn wa","Ask "+(x.owner.name.split(" ")[0]||"volunteer")+": still same?");a.target="_blank";a.rel="noopener";a.href=waHref(x.owner.mob,pfx(x.check));row.appendChild(a)}
         const o=el("a","btn ghost","Open its page ↗");o.href="index.html?m="+encodeURIComponent(x.id);o.target="_blank";o.rel="noopener";row.appendChild(o);
-        d.appendChild(row);ls.appendChild(d)}});
+        d.appendChild(row);mjTools(d,x);ls.appendChild(d)}});
     box.appendChild(ls)};
   s.oninput=()=>{mq=s.value;openM=null;draw()};draw()}
+
+/* ---------- v2.13: also known as, merge, remove ---------- */
+const stRows=[];
+function mjTools(d,x){const inp=(ph,v)=>{const i=el("input");i.type="text";i.placeholder=ph;i.value=v||"";i.style.cssText="width:100%;font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--surface);color:var(--ink)";return i};
+  const say=el("small","note");
+  const run=async(act,body,okMsg)=>{say.textContent="Working…";try{const r=await post(Object.assign({action:act,mobile:me.mobile,pin:me.pin},body));if(r&&r.ok){say.textContent=okMsg(r);openM=null;await load();return}say.textContent="Did not work ("+((r&&r.error)||"error")+").";}catch(e){say.textContent="No connection."}};
+  const two=(b,t,fn)=>{b.onclick=()=>{if(b.dataset.c){fn();return}b.dataset.c="1";b.textContent="Sure? Tap again";setTimeout(()=>{delete b.dataset.c;b.textContent=t},4000)}};
+  d.appendChild(el("b","sec","Also known as"));
+  const ak=inp("Other names, separated by commas",x.aka),sv=el("button","btn ghost","Save names");sv.type="button";sv.onclick=()=>run("mjaka",{id:x.id,aka:ak.value},()=>"Saved.");d.append(ak,sv);
+  d.appendChild(el("b","sec","Same masjid added twice? Merge into the correct one"));
+  const q=inp("Search the masjid to KEEP"),res=el("div");res.style.cssText="display:flex;flex-direction:column;gap:6px";
+  q.oninput=()=>{res.textContent="";const t=q.value.trim().toLowerCase();if(t.length<2)return;
+    (D.masajid||[]).filter(y=>y.id!==x.id&&(y.name+" "+(y.aka||"")+" "+y.address+" "+y.pincode).toLowerCase().includes(t)).slice(0,6).forEach(y=>{
+      const b=el("button","btn ghost","Keep "+y.name+" ("+y.id+")"+(y.pincode?" · "+y.pincode:""));b.type="button";const lab=b.textContent;
+      two(b,lab,()=>run("mjmerge",{from:x.id,into:y.id},r=>"Merged into "+r.name+". "+r.moved+" timings moved, "+r.dropped+" duplicates dropped."));res.appendChild(b)})};
+  d.append(q,res);
+  d.appendChild(el("b","sec","Remove this masjid (kept in the 'Removed masajid' tab)"));
+  const rm=el("button","btn ghost","Remove "+x.name);rm.type="button";const rl=rm.textContent;two(rm,rl,()=>run("mjremove",{id:x.id},r=>"Removed "+r.name+"."));d.append(rm,say)}
 
 /* ---------- data ---------- */
 async function load(){render();
