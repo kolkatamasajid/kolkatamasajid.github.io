@@ -42,7 +42,7 @@
 })();
 </script>
 
-<!-- KMA Masajid Timings v2.13 · 21 Dec 2026 (GitHub Pages + PWA) · Developed by Faiz Anwar -->
+<!-- KMA Masajid Timings v2.14 · 23 Dec 2026 (GitHub Pages + PWA) · Developed by Faiz Anwar -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.js"></script>
 <style>
@@ -202,6 +202,7 @@ table.tt{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;f
 .sugg small{color:var(--muted)}
 .jan{border:1px solid #b9c9be;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;background:#eef5f0}
 .jan small{color:var(--muted)}
+.t3{display:flex;align-items:center;gap:6px;margin:0 0 8px}.t3 select{font:inherit;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
 .janfull{display:flex;flex-direction:column;gap:6px;white-space:pre-line}.janfull p{margin:0;font-size:14px}
 .fld{display:flex;flex-direction:column;gap:4px}.fld span,.sec{font-size:13px;color:var(--muted)}.sec{font-weight:700;color:var(--ink)}
 .rrow{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:10px;padding:8px}
@@ -273,7 +274,6 @@ details.join[open]>summary{margin-bottom:4px}
 <div class="wrap">
   <div class="vtop" id="vtop"></div>
   <input id="q" type="search" placeholder="Search masjid name, area or pincode" aria-label="Search masjid">
-  <button class="linkbtn" id="addlink" type="button" style="align-self:flex-start;margin:2px 0">＋ Masjid not listed? Add it</button>
   <div class="bar" id="nearbar" hidden style="align-items:center"><button class="btn ghost" id="nearbtn" type="button">📍 Near me</button><span class="note" id="nearnote"></span></div>
   <div id="nearbox" hidden></div>
   <div class="tabs" role="tablist" id="tabs">
@@ -292,7 +292,7 @@ details.join[open]>summary{margin-bottom:4px}
   </div>
   <p class="note" id="intro">Jamaat times shared by KMA volunteers. Pick your masjid, mark it as yours, and get reminders.</p>
 </div>
-<p class="ver">v2.13 · 21 Dec 2026</p>
+<p class="ver">v2.14 · 23 Dec 2026</p>
 </div>
 <script>
 (function(){var q=new URLSearchParams(location.search);window.VOL_ONLY=true;
@@ -663,7 +663,7 @@ function suggestForm(){
     if(canForce){const nb=el("button","btn ghost","No, mine is a different masjid");nb.type="button";
       nb.onclick=()=>{force=true;hint.hidden=true;if($("s-name").value.trim()&&/^\d{6}$/.test($("s-pin").value.trim()))c.requestSubmit()};hint.appendChild(nb)}};
   const check=()=>{force=false;const n=$("s-name").value.trim(),p=$("s-pin").value.trim();
-    showList(n.length>=3?DATA.masajid.filter(x=>similar(x.name,n)&&(!p||!x.pincode||x.pincode===p)).slice(0,5):[],"Is it this one? It may already be on the list.",false)};
+    showList(n.length>=3?DATA.masajid.filter(x=>simX(x,n)).slice(0,5):[],"Is it this one? It may already be on the list.",false)};
   setTimeout(()=>{$("s-name").oninput=check;$("s-pin").oninput=check;check();pinHintFor("s-pin")},0);
   const say=(x,err)=>{msg.hidden=false;msg.textContent=x;msg.classList.toggle("err",!!err)};
   c.onsubmit=async ev=>{ev.preventDefault();const val=id=>$(id).value.trim();
@@ -709,7 +709,7 @@ function sugView(){const w=el("div","card");w.style.cssText="display:flex;flex-d
       if(live)bar.append(op);bar.append(ok,rm)}
     else{const ad=el("button","btn","Add"),dp=el("button","btn ghost","Already listed"),rj=el("button","btn ghost","Reject");
       ad.onclick=()=>{sugOpen=false;edit={mode:"add",name:s.name,pin:s.pincode,sug:s};render();toTop()};
-      dp.onclick=()=>{dp.disabled=true;const near=DATA.masajid.filter(x=>similar(x.name,s.name)).slice(0,6);
+      dp.onclick=()=>{dp.disabled=true;const near=DATA.masajid.filter(x=>simX(x,s.name)).slice(0,6);
         const box=el("div","hint");box.appendChild(el("b",null,near.length?"Which one is it?":"No similar name found. Check the list, or use Add."));
         near.forEach(x=>{const it=el("button","item");it.type="button";const l=el("span");l.append(el("b",null,x.name),el("small",null,[x.address,x.pincode].filter(Boolean).join(" · ")));
           it.append(l,el("span","pill","This one"));
@@ -850,9 +850,10 @@ function renderEid(v){
 
 /* ---------- update / add form ---------- */
 const STOP=new Set(["masjid","masjide","masjed","musjid","mosque","jama","jame","jami","jamia","jamea","juma","jumma","e","al","the"]);
-const core=s=>String(s).toLowerCase().replace(/masjid[-\s]?e\b/g,"masjid ").split(/[^a-z0-9]+/).filter(w=>w&&!STOP.has(w)).join("");
+const core=s=>String(s).toLowerCase().replace(/masjid[-\s]?e\b/g,"masjid ").split(/[^a-z0-9]+/).filter(w=>w&&!STOP.has(w)).join("").replace(/oo|ou/g,"u").replace(/ee/g,"i").replace(/aa/g,"a").replace(/ph/g,"f").replace(/w/g,"v").replace(/q/g,"k").replace(/z/g,"j").replace(/([a-z])h/g,"$1").replace(/(.)\1+/g,"$1");
 function lev(a,b){const d=[];for(let i=0;i<=a.length;i++)d[i]=[i];for(let j=1;j<=b.length;j++)d[0][j]=j;
   for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+const simX=(x,n)=>similar(x.name,n)||String(x.aka||"").split(",").some(a=>a.trim()&&similar(a,n));
 function similar(a,b){const x=core(a),y=core(b);if(!x||!y)return false;if(x===y)return true;
   if(Math.min(x.length,y.length)>=4&&(x.includes(y)||y.includes(x)))return true;return 1-lev(x,y)/Math.max(x.length,y.length)>=0.75}
 const hhmm=m=>m==null?"":pad(Math.floor(m/60))+":"+pad(m%60);
@@ -895,8 +896,8 @@ function boardCard(B){const c=el("div","board");c.appendChild(el("b","t","🏆 T
   const me=B.me||{};c.appendChild(el("span","you",me.count?"You: "+me.count+" masjid"+(me.count===1?"":"s")+" · #"+me.rank+". JazakAllah khair!":"Update or confirm a masjid's timings to join the list."));
   return c}
 function volPhoto(m){const box=el("div","photo");
-  box.appendChild(el("span","note","Take a photo of the masjid's timing board. The times are read for you; you check them and Send."));
-  const st=el("div");box.append(el("b",null,"Timing board photo"),photoPicker("btn ghost",async f=>{
+  box.appendChild(el("span","note","Optional: take a photo of the masjid's timing board. The times are read for you; you check them and Send. Not mandatory."));
+  const st=el("div");box.append(el("b",null,"Timing board photo (optional)"),photoPicker("btn ghost",async f=>{
     st.textContent="";const bz=el("div","busy");bz.append(el("span","spin"),"Reading the board… (a few seconds)");st.appendChild(bz);
     try{const ph=await shrinkPhoto(f);
       const r=await(await fetch(API,{method:"POST",body:JSON.stringify({action:"photo",id:m.id,img:ph.b64,mobile:prefs.vol.mobile,pin:prefs.vol.pin})})).json();
@@ -963,7 +964,7 @@ function editor(){
       grid(fld("Pincode (6 digits)","a-pin","text",edit.pin||"",{inputMode:"numeric",maxLength:6}),fld("Google Maps link (optional)","a-maps","url",SG.maps||"")));
     c.append(f,hint);
     const check=()=>{const n=$("a-name").value.trim(),p=$("a-pin").value.trim();hint.textContent="";
-      const near=n.length>=3?DATA.masajid.filter(x=>similar(x.name,n)&&(!p||!x.pincode||x.pincode===p)).slice(0,5):[];
+      const near=n.length>=3?DATA.masajid.filter(x=>simX(x,n)).slice(0,5):[];
       hint.hidden=!near.length;if(!near.length)return;
       hint.appendChild(el("b",null,"Is it one of these? Please update it instead of adding again."));
       near.forEach(x=>{const b=el("button","item");b.type="button";const l=el("span");l.append(el("b",null,x.name),el("small",null,[x.address,x.pincode].filter(Boolean).join(" · ")));
@@ -1000,7 +1001,7 @@ function editor(){
   const before={};setTimeout(()=>{c.querySelectorAll("input[id^=e-],select[id^=e-]").forEach(i=>before[i.id]=i.value);
     Object.keys(orig).forEach(k=>{if(PH)before[k]=orig[k]||""})},0); // photo times count as changes
   const say=(t,err)=>{msg.hidden=false;msg.textContent=t;msg.classList.toggle("err",!!err)};
-  let force=false;
+  let force=false,ishaAsked=false;
   c.onsubmit=async ev=>{ev.preventDefault();
     const val=id=>$(id).value.trim();
     const times={},ch=k=>val("e-"+k)!==before["e-"+k];
@@ -1011,6 +1012,7 @@ function editor(){
     const eidCh=["eiddate","eid1","eid2","eid3","eid4"].some(ch)||$("e-eidmoon").checked!==moonBefore;
     if(eidCh)[1,2,3,4].forEach(i=>{if(val("e-eid"+i))times["eid"+i]=val("e-eid"+i)});
     if(Object.keys(times).some(k=>k.startsWith("eid"))&&!val("e-eiddate")){say("Please choose the Eid date.",true);$("e-eiddate").focus();return}
+    if(!isAdd&&times.taraweeh&&ch("taraweeh")&&!times.isha&&!ishaAsked){ishaAsked=true;say("Taraweeh time changed. In Ramadan, Isha is often held a little earlier: please check the Isha time. Tap Send again to keep it as it is.",true);$("e-isha").focus();return}
     const gapCh=ch("gap")&&val("e-gap")!=="";
     const p={action:edit.mode,id:edit.id,from:val("e-from"),eidDate:val("e-eiddate"),eidMoon:eidCh?($("e-eidmoon").checked?"1":"0"):"",times,gap:gapCh||isAdd?val("e-gap"):"",mobile:prefs.vol.mobile,pin:prefs.vol.pin,force};
     if(isAdd){p.masjid={name:val("a-name"),address:val("a-addr"),pincode:val("a-pin"),maps:val("a-maps")};
@@ -1027,10 +1029,10 @@ function editor(){
         eiddate:"Please choose the Eid date.",masjid:"Please check the masjid name and pincode.",notfound:"This masjid was not found. Refresh the page and try again."};
       if(["auth","blocked","pending","locked"].includes(res.error)){prefs.vol=null;save();edit={mode:"gate",next:edit,msg:VMSG[res.error]};render();return}
       if(res.error==="exists"||res.error==="similar"){hint.hidden=false;hint.textContent="";
-        hint.appendChild(el("b",null,res.error==="exists"?"This masjid is already listed. Please update it instead.":"A masjid with a similar name is already listed at this pincode."));
+        hint.appendChild(el("b",null,res.error==="exists"?"This masjid is already listed. Please update it instead.":"Is this the same masjid? One with a similar name is already listed."));
         res.match.forEach(x=>{const b=el("button","item");b.type="button";const l=el("span");l.append(el("b",null,x.name),el("small",null,[x.address,x.pincode].filter(Boolean).join(" · ")));
           b.append(l,el("span","pill","Update this"));b.onclick=()=>{edit={mode:"update",id:x.id};render()};hint.appendChild(b)});
-        if(res.error==="similar"){const f=el("button","btn ghost","No, mine is a different masjid. Add it.");f.type="button";f.onclick=()=>{force=true;c.requestSubmit()};hint.appendChild(f)}
+        if(res.error==="similar"){const f=el("button","btn ghost","No, it is a different masjid. Add it.");f.type="button";f.onclick=()=>{force=true;c.requestSubmit()};hint.appendChild(f)}
         say(res.error==="exists"?"Not added: already listed.":"Please check the list above.",true);hint.scrollIntoView({behavior:"smooth",block:"center"})}
       else say(E[res.error]||"Something went wrong. Please try again.",true)}
     catch(err){say("Couldn't send. Check your connection and try again.",true)}
@@ -1238,11 +1240,11 @@ $("navhome").onclick=ev=>{const a=ev.currentTarget;if(a.dataset.go)return;let n=
   toast="To come back to the timings, tap ✕ at the top left of the next screen.";render();toTop();
   setTimeout(()=>{a.dataset.go="1";a.click();setTimeout(()=>{delete a.dataset.go},800)},1600)};
 
-/* ---------- v2.13: Hisnul Muslim (duas) ---------- */
+/* ---------- v2.14: Hisnul Muslim (duas) ---------- */
 let HISN=null,hisnBusy=false,hisnErr=false,duaCh=null,duaQ="",duaSaved=false;
 const DUA_SZ=[18,21,27,33,40],dsz=()=>prefs.dsz==null?1:prefs.dsz;
 function hisnLoad(){if(HISN||hisnBusy)return;hisnBusy=true;hisnErr=false;
-  fetch("hisn.json?v=2.13").then(r=>r.json()).then(d=>{HISN=d}).catch(()=>{hisnErr=true}).finally(()=>{hisnBusy=false;if(view==="duas")render()})}
+  fetch("hisn.json?v=2.14").then(r=>r.json()).then(d=>{HISN=d}).catch(()=>{hisnErr=true}).finally(()=>{hisnBusy=false;if(view==="duas")render()})}
 function duaFav(k){return(prefs.dfav||[]).indexOf(k)>=0}
 function duaText(c,i){const d=c.d[i],hi=(prefs.dlang||"hi")==="hi"&&d.h;
   return KMA+"\n\n"+c.t+"\n\n"+d.a+"\n\n"+(d.p?d.p+"\n\n":"")+(hi?d.h:d.e)+(d.r>1?"\n("+d.r+" times)":"")+"\n\n— Hisnul Muslim\n"+SITE_LINK}
@@ -1281,7 +1283,7 @@ function renderDuas(v){
     if(!n)box.appendChild(el("p","note",duaSaved&&!t?"No saved duas yet. Tap ♡ Save on any dua.":"Nothing found."))};
   q.oninput=()=>{duaQ=q.value;fill()};fill();w.append(q,bar,box,credit());v.appendChild(w)}
 
-/* ---------- v2.13: "timing wrong?" (public), janaza notices, volunteers check reports ---------- */
+/* ---------- v2.14: "timing wrong?" (public), janaza notices, volunteers check reports ---------- */
 let repOpen=false;
 const PRAYS=[["fajr","Fajr"],["zuhr","Zuhr"],["asr","Asr"],["maghrib","Maghrib"],["isha","Isha"],["jumuah","Jumu'ah"],["other","Other"]];
 function wrongForm(m){const c=el("div","card"),st={p:""};c.style.cssText="display:flex;flex-direction:column;gap:10px";
@@ -1298,7 +1300,7 @@ function wrongForm(m){const c=el("div","card"),st={p:""};c.style.cssText="displa
       msg.className="msg err";msg.textContent=r&&r.error==="busy"?"Too many reports right now. Please try later.":"Couldn't send. Please try again."}catch(e){msg.className="msg err";msg.textContent="Couldn't send. Check your connection."}
     go.disabled=false};
   c.append(msg,go);return c}
-/* ---------- v2.13: janaza notice (Hinglish), fuzzy place picker ---------- */
+/* ---------- v2.14: janaza notice (Hinglish), fuzzy place picker ---------- */
 const snd=s=>String(s||"").toLowerCase().replace(/masj[ie]e?d|musjid/g,"masjid").replace(/ee/g,"i").replace(/oo/g,"u").replace(/aa/g,"a").replace(/ph/g,"f").replace(/w/g,"v").replace(/[^a-z0-9]+/g," ").replace(/\b(no|number|nambar)\b/g," ").replace(/\s+/g," ").trim();
 const bgm=s=>{s=s.replace(/ /g,"");const o={};for(let i=0;i<s.length-1;i++){const k=s.substr(i,2);o[k]=(o[k]||0)+1}return o};
 const dice=(a,b)=>{if(a===b)return 1;if(a.length<2||b.length<2)return 0;const x=bgm(a),y=bgm(b);let n=0,t=0;for(const k in x){t+=x[k];if(y[k])n+=Math.min(x[k],y[k])}for(const k in y)t+=y[k];return t?2*n/t:0};
@@ -1309,84 +1311,102 @@ function fzScore(q,names){q=snd(q);if(!q)return 0;let best=0;
       else sc=Math.max(dice(q,n)*.85,qt.reduce((a,t)=>a+Math.max(...nt.map(w=>w.startsWith(t)?1:dice(t,w))),0)/qt.length*.8)}
     if(sc>best)best=sc});return best}
 const mapOf=m=>m.maps||(m.lat!=null&&m.lng!=null?"https://www.google.com/maps/search/?api=1&query="+m.lat+","+m.lng:"");
-function placePicker(items,init,ph){const w=el("div","pp"),i=el("input");i.type="text";i.placeholder=ph||"";i.setAttribute("autocomplete","off");
+function placePicker(items,init,ph,onSel){const w=el("div","pp"),i=el("input");i.type="text";i.placeholder=ph||"";i.setAttribute("autocomplete","off");
   let val={name:(init&&init.name)||"",maps:(init&&init.maps)||""};i.value=val.name;const box=el("div","ppl");
   const draw=()=>{box.textContent="";const t=i.value.trim();if(!t||(val.maps&&t===val.name))return;
     const L=items.map(x=>({x,s:fzScore(t,[x.name].concat(String(x.aka||"").split(",")))})).filter(o=>o.s>=.5).sort((a,b)=>b.s-a.s).slice(0,6);
     L.forEach(o=>{const b=el("button","ppi");b.type="button";b.append(el("b",null,o.x.name),el("small",null,o.x.kind+(o.x.sub?" · "+o.x.sub:"")));
-      b.onclick=()=>{val={name:o.x.name,maps:o.x.maps||""};i.value=val.name;box.textContent=""};box.appendChild(b)});
-    box.appendChild(el("small","note",L.length?"Ya jo likha hai wahi rakhiye.":"Suchi mein nahin mila. Jo likha hai wahi use hoga."))};
-  i.oninput=()=>{val={name:i.value.trim(),maps:""};draw()};w.append(i,box);
-  return{root:w,get:()=>({name:i.value.trim(),maps:i.value.trim()===val.name?val.maps:""})}}
-const RELS=[["wald","Son of (wald)"],["bint","Daughter of (bint)"],["shauhar","Husband of (shauhar)"],["zauja","Wife of (zauja)"],["walid","Father of (walid)"],["walida","Mother of (walida)"],["bhai","Brother of (bhai)"],["behen","Sister of (behen)"],["dada","Paternal grandfather of (dada)"],["dadi","Paternal grandmother of (dadi)"],["nana","Maternal grandfather of (nana)"],["nani","Maternal grandmother of (nani)"],["chacha","Uncle of (chacha)"],["mamu","Maternal uncle of (mamu)"],["khala","Maternal aunt of (khala)"],["sasur","Father-in-law of (sasur)"],["saas","Mother-in-law of (saas)"],["damad","Son-in-law of (damad)"],["other","Other (write the full phrase)"]];
-const RELW={wald:["wald","pre"],bint:["bint","pre"],shauhar:["shauhar","m"],zauja:["zauja","f"],walid:["walid","m"],walida:["walida","f"],bhai:["bhai","m"],behen:["behen","f"],dada:["dada","m"],dadi:["dadi","f"],nana:["nana","m"],nani:["nani","f"],chacha:["chacha","m"],mamu:["mamu","m"],khala:["khala","f"],sasur:["sasur","m"],saas:["saas","f"],damad:["damad","m"]};
+      b.onclick=()=>{val={name:o.x.name,maps:o.x.maps||""};i.value=val.name;box.textContent="";if(onSel)onSel()};box.appendChild(b)});
+    if(t.length>1)box.appendChild(el("small","note",L.length?"Pick one, or keep what you typed.":"Not in the list. What you typed will be used."))};
+  i.oninput=()=>{val={name:i.value.trim(),maps:""};draw();if(onSel)onSel()};w.append(i,box);
+  return{root:w,get:()=>{const n=i.value.trim(),f=items.find(x=>x.name===n);return{name:n,maps:n===val.name?val.maps:"",kind:f?f.kind:""}}}}
+const RELS=[["wald","Son of"],["bint","Daughter of"],["shauhar","Husband of"],["zauja","Wife of"],["walid","Father of"],["walida","Mother of"],["bhai","Brother of"],["behen","Sister of"],["other","Other"]];
+const RELB={wald:"ke bete",bint:"ki beti",shauhar:"ke shauhar",zauja:"ki zauja",walid:"ke walid",walida:"ki walida",bhai:"ke bhai",behen:"ki behen",dada:"ke dada",dadi:"ki dadi",nana:"ke nana",nani:"ki nani",chacha:"ke chacha",mamu:"ke mamu",khala:"ki khala",sasur:"ke sasur",saas:"ki saas",damad:"ke damad"};
 const namesOf=s=>{const a=String(s||"").split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean);return a.length>1?a.slice(0,-1).join(", ")+" aur "+a[a.length-1]:(a[0]||"")};
-function relPhrase(r){const n=namesOf(r.n);if(!n)return"";const d=RELW[r.r];if(!d)return n;return d[1]==="pre"?d[0]+" "+n:n+(d[1]==="f"?" ki ":" ke ")+d[0]}
-const janDay=d=>{const t=ymdOf(ist());return d===t?"Aaj":d===addDays(t,1)?"Kal":niceDate(d)};
-function janParts(n){const F=n.g==="F",rels=(n.rel||[]).map(relPhrase).filter(Boolean),rel=rels.length>1?rels.slice(0,-1).join("; ")+"; aur "+rels[rels.length-1]:(rels[0]||"");
-  const death=[n.pt,n.pw?n.pw+" mein":""].filter(Boolean).join(" "),mid=[rel,n.addr?n.addr+" ke rahne "+(F?"wali":"wale"):"",death].filter(Boolean);
-  const intro="Nehayat hi afsos ke saath ittela di jati hai ke "+(F?"Mohtarma ":"Janab ")+n.name+(mid.length?", "+mid.join(", "):"")+" inteqal farma "+(F?"gayin":"gaye")+".";
-  const namaz=n.later?"Namaz-e-janaza ki jagah aur waqt ki ittela baad mein di jayegi.":"Namaz-e-janaza "+[n.np?n.np+" mein":"",n.nt].filter(Boolean).join(" ")+" ada ki jayegi.";
-  const burial=n.bp?"Tadfeen "+n.bp+" mein hogi.":"";
-  const dua="Allah "+(F?"marhooma":"marhoom")+" ki maghfirat farmaye, un par reham kare aur Jannat-ul-Firdaus mein jagah ata farmaye. Aameen.\nDuaon ki guzarish hai.\n"+(F?"اللَّهُمَّ اغْفِرْ لَهَا وَارْحَمْهَا":"اللَّهُمَّ اغْفِرْ لَهُ وَارْحَمْهُ");
-  return{intro,namaz,burial,note:n.note||"",dua}}
+const relLine=r=>{const n=namesOf(r.n);return n?(RELB[r.r]?n+" "+RELB[r.r]:n):""};
+const tTxt=t=>/^After /.test(t)?t.slice(6)+" ke baad":t;
+function janBody(n){const F=n.g==="F",rels=(n.rel||[]).map(relLine).filter(Boolean),o=[];
+  o.push("Behad afsos ke saath ittela di jati hai ke "+(F?"Mohtarma ":"Janab ")+n.name+" inteqal farma "+(F?"gayin":"gaye")+".");
+  if(rels.length)o.push("Marhoom:\n"+rels.map(x=>"• "+x).join("\n"));
+  if(n.addr)o.push("Address: "+n.addr);
+  const L=[];
+  if(n.same){L.push("Namaz-e-janaza aur tadfeen: "+[n.np,n.nt&&n.nt!=="TBA"?tTxt(n.nt):""].filter(Boolean).join(", "));
+    if(n.nt==="TBA")L.push("Namaz-e-janaza ka waqt baad mein ittela di jayegi.")}
+  else{if(n.nt==="TBA"){if(n.np)L.push("Namaz-e-janaza: "+n.np);L.push("Namaz-e-janaza ka waqt baad mein ittela di jayegi.")}
+    else if(n.np||n.nt)L.push("Namaz-e-janaza: "+[n.np,n.nt?tTxt(n.nt):""].filter(Boolean).join(", "));
+    if(n.bp||n.bt){if(n.bp)L.push("Tadfeen: "+[n.bp,n.bt&&n.bt!=="TBA"?tTxt(n.bt):""].filter(Boolean).join(", "));if(n.bt==="TBA")L.push("Tadfeen ka waqt baad mein ittela di jayegi.")}}
+  L.push("In sha Allah.");o.push(L.join("\n"));
+  o.push("Allah "+(F?"marhooma":"marhoom")+" ki maghfirat farmaye. Aameen.");
+  return o.join("\n\n")}
 const INNA="إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ";
-function janMsg(n){const p=janParts(n);return KMA+"\n*Mayyat ki khabar"+(n.upd?" (nayi ittela)":"")+"*\n\n"+INNA+"\n\n"+p.intro+"\n\n"+p.namaz+(p.burial?"\n"+p.burial:"")+(p.note?"\n"+p.note:"")+"\n\nInsha-Allah.\n\n"+p.dua}
-function janazaBar(){const t=ymdOf(ist()),L=((DATA&&DATA.janaza)||[]).filter(n=>n.date>=t);if(!L.length)return null;
+const janMsg=n=>"*Mayyat ki khabar"+(n.upd?" (nayi ittela)":"")+"*\n"+INNA+"\n\n"+janBody(n);
+function janShort(n){const t=janBody(n).split("\n\n"),k=t.find(x=>/^Namaz-e-janaza/.test(x)||/^Tadfeen/.test(x))||"";return k.replace(/\nIn sha Allah\.$/,"").replace(/^In sha Allah\.$/,"")}
+function janazaBar(){const t=addDays(ymdOf(ist()),-1),L=((DATA&&DATA.janaza)||[]).filter(n=>n.date>=t);if(!L.length)return null;
   const w=el("div");w.style.cssText="display:flex;flex-direction:column;gap:8px;margin-bottom:10px";
-  L.forEach(n=>{const p=janParts(n),b=el("div","jan");
-    b.append(el("b",null,"Mayyat ki khabar"+(n.upd?" · nayi ittela":"")),el("span",null,(n.g==="F"?"Mohtarma ":"Janab ")+n.name),el("small",null,p.namaz+(p.burial?" "+p.burial:"")));
-    const full=el("div","janfull");full.hidden=true;full.append(el("p",null,INNA),el("p",null,p.intro),el("p",null,p.namaz+(p.burial?"\n"+p.burial:"")+(p.note?"\n"+p.note:"")),el("p",null,"Insha-Allah."),el("p",null,p.dua));b.appendChild(full);
-    const bar=el("div","bar"),rd=el("button","btn ghost","Poori khabar ▾");rd.type="button";rd.onclick=()=>{full.hidden=!full.hidden;rd.textContent=full.hidden?"Poori khabar ▾":"Kam dikhaiye ▴"};bar.appendChild(rd);
-    [[n.nm,"Namaz ki jagah ↗"],[n.bm,"Qabristan ↗"]].forEach(([u,l])=>{if(u){const a=el("a","btn ghost",l);a.href=u;a.target="_blank";a.rel="noopener";bar.appendChild(a)}});
+  L.forEach(n=>{const b=el("div","jan");
+    b.append(el("b",null,"Mayyat ki khabar"+(n.upd?" · updated":"")),el("span",null,(n.g==="F"?"Mohtarma ":"Janab ")+n.name),el("small",null,janShort(n)));
+    const full=el("div","janfull");full.hidden=true;full.append(el("p",null,INNA),el("p",null,janBody(n)));b.appendChild(full);
+    const bar=el("div","bar"),rd=el("button","btn ghost","Full notice ▾");rd.type="button";rd.onclick=()=>{full.hidden=!full.hidden;rd.textContent=full.hidden?"Full notice ▾":"Show less ▴"};bar.appendChild(rd);
+    [[n.nm,"Namaz directions ↗"],[n.bm,"Qabristan directions ↗"]].forEach(([u,l])=>{if(u){const a=el("a","btn ghost",l);a.href=u;a.target="_blank";a.rel="noopener";bar.appendChild(a)}});
     const sh=el("a","btn ghost","Share ↗");sh.href=(isMobile?"https://wa.me/?text=":"https://web.whatsapp.com/send?text=")+encodeURIComponent(janMsg(n));sh.target="_blank";sh.rel="noopener";bar.appendChild(sh);
-    if(prefs.vol){const up=el("button","btn ghost","Update details");up.type="button";up.onclick=()=>{edit={mode:"janaza",upd:n};render();toTop()};bar.appendChild(up);
+    if(prefs.vol){const mv=el("div","janmsg");mv.hidden=true;const ta=el("textarea");ta.readOnly=true;ta.rows=10;ta.value=janMsg(n);ta.style.cssText="width:100%;font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--surface);color:var(--ink)";
+      const cp=el("button","btn ghost","Copy");cp.type="button";cp.onclick=async()=>{try{await navigator.clipboard.writeText(ta.value)}catch(e){ta.select();document.execCommand("copy")}cp.textContent="Copied ✓"};mv.append(ta,cp);
+      const vm=el("button","btn ghost","View message");vm.type="button";vm.onclick=()=>{mv.hidden=!mv.hidden};bar.appendChild(vm);
+      const up=el("button","btn ghost","Update");up.type="button";up.onclick=()=>{edit={mode:"janaza",upd:n};render();toTop()};bar.appendChild(up);
       if(VD&&VD.jan&&VD.jan.some(x=>x.row===n.id)){const off=el("button","btn ghost","Cancel notice");off.type="button";
         off.onclick=async()=>{if(!off.dataset.c){off.dataset.c="1";off.textContent="Sure? Tap again";return}
-          try{const r=await post({action:"janazaoff",row:n.id,mobile:prefs.vol.mobile,pin:prefs.vol.pin});if(r&&r.ok){await load();toast="Notice hata di gayi.";render();return}}catch(e){}
-          toast="Cancel nahin hua. Dobara koshish kijiye.";render()};bar.appendChild(off)}}
-    b.appendChild(bar);w.appendChild(b)});return w}
-function janazaForm(){const u=edit&&edit.upd,c=el("div","card"),S={g:u?u.g:"M",later:u?!!u.later:false,date:u?u.date:ymdOf(ist())};c.style.cssText="display:flex;flex-direction:column;gap:12px";
+          try{const r=await post({action:"janazaoff",row:n.id,mobile:prefs.vol.mobile,pin:prefs.vol.pin});if(r&&r.ok){await load();toast="Notice removed.";render();return}}catch(e){}
+          toast="Could not cancel. Please try again.";render()};bar.appendChild(off)}
+      b.appendChild(bar);b.appendChild(mv)}else b.appendChild(bar);
+    w.appendChild(b)});return w}
+const JH=Array.from({length:12},(_,i)=>String(i+1)),JM=Array.from({length:12},(_,i)=>String(i*5).padStart(2,"0"));
+function timeRow(init,kinds,onChange){const wrap=el("div"),bar=el("div","bar"),sel=el("div","t3");sel.hidden=true;
+  const hh=el("select"),mm=el("select"),ap=el("select");JH.forEach(x=>hh.appendChild(new Option(x,x)));JM.forEach(x=>mm.appendChild(new Option(x,x)));["AM","PM"].forEach(x=>ap.appendChild(new Option(x,x)));
+  sel.append(hh,el("span",null,":"),mm,ap);let cur="";
+  const m=/^(1[0-2]|[1-9]):([0-5]\d) (AM|PM)$/.exec(init||"");if(m){cur="AT";hh.value=m[1];mm.value=m[2];ap.value=m[3]}else if(init)cur=init;
+  const btns=[];const set=k=>{cur=k;btns.forEach(([kk,b])=>b.classList.toggle("on",kk===k));sel.hidden=k!=="AT";if(onChange)onChange()};
+  kinds.forEach(([k,l])=>{const b=el("button","chip"+(cur===k?" on":""),l);b.type="button";b.onclick=()=>set(cur===k&&k!==kinds[0][0]?kinds[0][0]:k);btns.push([k,b]);bar.appendChild(b)});
+  if(!kinds.some(([k])=>k===cur)&&cur!=="AT")cur=kinds[0][0];btns.forEach(([kk,b])=>b.classList.toggle("on",kk===cur));sel.hidden=cur!=="AT";
+  wrap.append(bar,sel);return{root:wrap,get:()=>cur==="AT"?hh.value+":"+mm.value+" "+ap.value:cur}}
+function janazaForm(){const u=edit&&edit.upd,c=el("div","card"),S={g:u?u.g:"M"};c.style.cssText="display:flex;flex-direction:column;gap:12px";
   const bk=el("button","linkbtn","‹ Back");bk.style.alignSelf="flex-start";bk.onclick=()=>{edit=null;render()};
-  c.append(bk,el("h3",null,u?"Mayyat ki khabar: details update":"Mayyat ki khabar post kijiye"),el("p","note","Jo maloom ho wahi bharein. Khali chhoda hua hissa notice mein nahin aayega."));
+  c.append(bk,el("h3",null,u?"Update janazah notice":"Post a janazah notice"));
   const fld=(lab,ph,val)=>{const w=el("label","fld");w.appendChild(el("span",null,lab));const i=el("input");i.type="text";i.placeholder=ph||"";i.value=val||"";w.appendChild(i);c.appendChild(w);return i};
-  const chips=(arr,cur,on)=>{const bar=el("div","bar");arr.forEach(([k,n])=>{const b=el("button","chip"+(cur===k?" on":""),n);b.type="button";b.onclick=()=>{on(k);bar.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b))};bar.appendChild(b)});return bar};
-  const nm=fld("Marhoom ka naam","e.g. Abdul Karim",u&&u.name);
-  c.appendChild(chips([["M","Mard (Janab)"],["F","Aurat (Mohtarma)"]],S.g,k=>{S.g=k}));
-  c.appendChild(el("b","sec","Rishtedaari"));const rows=el("div");rows.style.cssText="display:flex;flex-direction:column;gap:8px";c.appendChild(rows);
-  const rowEls=[],addRow=(r,n)=>{const d=el("div","rrow"),sl=el("select");RELS.forEach(([k,l])=>sl.appendChild(new Option(l,k)));sl.value=r||"wald";
-    const i=el("input");i.type="text";i.placeholder="Naam (kai hon to comma se)";i.value=n||"";const x=el("button","linkbtn","✕ Hataiye");x.type="button";
+  const nm=fld("Name of the deceased","e.g. Abdul Karim",u&&u.name);
+  const gb=el("div","bar");[["M","Male"],["F","Female"]].forEach(([k,l])=>{const b=el("button","chip"+(S.g===k?" on":""),l);b.type="button";b.onclick=()=>{S.g=k;gb.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b))};gb.appendChild(b)});c.appendChild(gb);
+  const ad=fld("Address","e.g. 12 Park Street Lane, Kolkata 700017",u&&u.addr);
+  c.appendChild(el("b","sec","Related to"));const rows=el("div");rows.style.cssText="display:flex;flex-direction:column;gap:8px";c.appendChild(rows);
+  const rowEls=[],addRow=(r,n)=>{const d=el("div","rrow"),sl=el("select");RELS.forEach(([k,l])=>sl.appendChild(new Option(l,k)));sl.value=RELS.some(x=>x[0]===r)?r:"other";
+    const i=el("input");i.type="text";i.placeholder="Names, separated by commas";i.value=n||"";const x=el("button","linkbtn","Remove");x.type="button";
+    sl.onchange=()=>{i.placeholder=sl.value==="other"?"Full phrase, e.g. Zubair ke chacha":"Names, separated by commas"};
     x.onclick=()=>{rows.removeChild(d);const k=rowEls.indexOf(o);if(k>=0)rowEls.splice(k,1)};const o={sl,i};rowEls.push(o);d.append(sl,i,x);rows.appendChild(d)};
   ((u&&u.rel&&u.rel.length)?u.rel:[{r:"wald",n:""}]).forEach(x=>addRow(x.r,x.n));
-  const ar=el("button","btn ghost","＋ Aur rishta jodiye");ar.type="button";ar.onclick=()=>addRow("walid","");c.appendChild(ar);
-  const ad=fld("Marhoom ka pata","e.g. 12 Park Street Lane, Kolkata 700017",u&&u.addr);
-  const pw=fld("Inteqal kahan hua (hospital / ghar)","e.g. Calcutta Medical Hospital",u&&u.pw),pt=fld("Inteqal kab hua","e.g. aaj subah 6:00 baje",u&&u.pt);
-  c.appendChild(chips(["aaj subah","aaj dopahar","aaj shaam","aaj raat","kal raat"].map(x=>[x,x]),"",k=>{pt.value=k+" "}));
-  c.appendChild(el("b","sec","Namaz-e-janaza"));
+  const ar=el("button","btn ghost","+ Add relation");ar.type="button";ar.onclick=()=>addRow("walid","");c.appendChild(ar);
   const mjItems=DATA.masajid.map(m=>({name:m.name,aka:m.aka||"",maps:mapOf(m),kind:"Masjid",sub:m.pincode||""})),qbItems=((VD&&VD.qab)||[]).map(q=>({name:q.name,aka:q.aka||"",maps:q.maps||"",kind:"Qabristan",sub:""}));
-  const nw=el("div");nw.style.cssText="display:flex;flex-direction:column;gap:8px";
-  const np=placePicker(mjItems.concat(qbItems),u?{name:u.np,maps:u.nm}:null,"Jagah: masjid ya qabristan ka naam likhiye"),nt=el("input");nt.type="text";nt.placeholder="Waqt: e.g. asr ke baad, ya 4:15 pm";nt.value=(u&&u.nt)||"";
-  nw.append(np.root,nt,chips(["Fajr","Zuhr","Asr","Maghrib","Isha"].map(x=>[x,x+" ke baad"]),"",k=>{nt.value=k.toLowerCase()+" ke baad"}));
-  const lt=el("button","chip"+(S.later?" on":""),"Jagah/waqt baad mein bataya jayega");lt.type="button";lt.onclick=()=>{S.later=!S.later;lt.classList.toggle("on",S.later);nw.hidden=S.later};nw.hidden=S.later;c.append(lt,nw);
-  c.appendChild(el("b","sec","Tadfeen (dafn)"));const bp=placePicker(qbItems,u?{name:u.bp,maps:u.bm}:null,"Qabristan ka naam likhiye (optional)");c.appendChild(bp.root);
-  c.appendChild(el("b","sec","Namaz kis din"));c.appendChild(chips([[ymdOf(ist()),"Aaj"],[addDays(ymdOf(ist()),1),"Kal"]],S.date,k=>{S.date=k}));
-  const nt2=fld("Koi aur baat (optional)","",u&&u.note);
-  const msg=el("p","msg");msg.hidden=true;const go=el("button","btn",u?"Update kijiye":"Notice post kijiye");go.type="button";
+  c.appendChild(el("b","sec","Namaz-e-janazah"));
+  const bsec=el("div");bsec.style.cssText="display:flex;flex-direction:column;gap:8px";
+  const syncB=()=>{bsec.hidden=np.get().kind==="Qabristan"};
+  const np=placePicker(mjItems.concat(qbItems),u?{name:u.np,maps:u.nm}:null,"Place: type a masjid or qabristan",syncB);c.appendChild(np.root);
+  const nTime=timeRow(u&&u.nt,[["","Time not mentioned"],["AT","At a time"],["After Fajr","After Fajr"],["After Zuhr","After Zuhr"],["After Asr","After Asr"],["After Maghrib","After Maghrib"],["After Isha","After Isha"],["TBA","To be announced"]],null);c.appendChild(nTime.root);
+  bsec.appendChild(el("b","sec","Tadfeen"));const bp=placePicker(qbItems,u&&!u.same?{name:u.bp,maps:u.bm}:null,"Place: type a qabristan");bsec.appendChild(bp.root);
+  const bTime=timeRow(u&&!u.same?u.bt:"",[["","Time not mentioned"],["AT","At a time"],["TBA","To be announced"]],null);bsec.appendChild(bTime.root);c.appendChild(bsec);
+  c.appendChild(el("p","note","If the namaz is at a qabristan, the tadfeen is taken to be at the same place."));
+  const msg=el("p","msg");msg.hidden=true;const go=el("button","btn",u?"Update notice":"Post notice");go.type="button";
   go.onclick=async()=>{const say=(t,e)=>{msg.hidden=false;msg.className="msg"+(e?" err":"");msg.textContent=t};
-    const N=np.get(),B=bp.get(),rel=rowEls.map(o=>({r:o.sl.value,n:o.i.value.trim()})).filter(x=>x.n);
-    if(nm.value.trim().length<2){say("Marhoom ka naam likhiye.",1);return}
-    if(!S.later&&!N.name&&!nt.value.trim()){say("Namaz ki jagah ya waqt likhiye, ya 'baad mein' chuniye.",1);return}
-    go.disabled=true;say("Bhej rahe hain…");
-    const body={action:u?"janazaup":"janaza",row:u&&u.id,name:nm.value,gender:S.g,rel,addr:ad.value,pwhere:pw.value,pwhen:pt.value,later:S.later,nplace:S.later?"":N.name,nmap:S.later?"":N.maps,ntime:S.later?"":nt.value,bplace:B.name,bmap:B.maps,note:nt2.value,date:S.date,mobile:prefs.vol.mobile,pin:prefs.vol.pin};
+    const N=np.get(),B=bp.get(),same=N.kind==="Qabristan",rel=rowEls.map(o=>({r:o.sl.value,n:o.i.value.trim()})).filter(x=>x.n);
+    if(nm.value.trim().length<2){say("Please enter the name.",1);return}
+    if(!N.name&&!nTime.get()){say("Please enter the namaz place or time.",1);return}
+    go.disabled=true;say("Sending…");
+    const body={action:u?"janazaup":"janaza",row:u&&u.id,name:nm.value,gender:S.g,rel,addr:ad.value,nplace:N.name,nmap:N.maps,ntime:nTime.get(),same,bplace:same?"":B.name,bmap:same?"":B.maps,btime:same?"":bTime.get(),mobile:prefs.vol.mobile,pin:prefs.vol.pin};
     try{const r=await post(body);
-      if(r&&r.ok){const n={name:nm.value.trim(),g:S.g,rel,addr:ad.value.trim(),pw:pw.value.trim(),pt:pt.value.trim(),later:S.later,np:S.later?"":N.name,nt:S.later?"":nt.value.trim(),bp:B.name,note:nt2.value.trim(),upd:!!u};
+      if(r&&r.ok){const n={name:nm.value.trim(),g:S.g,rel,addr:ad.value.trim(),np:N.name,nt:nTime.get(),same,bp:same?"":B.name,bt:same?"":bTime.get(),upd:!!u};
         await load();VD=null;edit={mode:"janazadone",text:janMsg(n)};render();toTop();return}
-      say(r&&r.error==="limit"?"Aaj bahut zyada notice ho gaye.":"Post nahin hua. Dobara koshish kijiye.",1)}catch(e){say("Post nahin hua. Connection check kijiye.",1)}
+      say(r&&r.error==="limit"?"Too many notices today.":"Could not post. Please try again.",1)}catch(e){say("Could not post. Check your connection.",1)}
     go.disabled=false};
   c.append(msg,go);return c}
 function janazaDone(){const c=el("div","card");c.style.cssText="display:flex;flex-direction:column;gap:10px";
-  c.append(el("h3",null,"Notice lag gayi"),el("p","note","Ab yeh public page par dikh rahi hai. Kripya KMA WhatsApp channel par bhi share kijiye: button dabaiye, channel chuniye aur bhej dijiye."));
-  const a=el("a","btn","WhatsApp par share kijiye ↗");a.href=(isMobile?"https://wa.me/?text=":"https://web.whatsapp.com/send?text=")+encodeURIComponent(edit.text);a.target="_blank";a.rel="noopener";
+  c.append(el("h3",null,"Notice posted"),el("p","note","It is now on the public page. Please also share it on the KMA WhatsApp channel: tap the button, choose the channel and send."));
+  const a=el("a","btn","Share on WhatsApp ↗");a.href=(isMobile?"https://wa.me/?text=":"https://web.whatsapp.com/send?text=")+encodeURIComponent(edit.text);a.target="_blank";a.rel="noopener";
   const d=el("button","btn ghost","Done");d.type="button";d.onclick=()=>{edit=null;render();toTop()};c.append(a,d);return c}
 function repView(){const w=el("div","card");w.style.cssText="display:flex;flex-direction:column;gap:12px";
   const bk=el("button","linkbtn","‹ Back");bk.style.alignSelf="flex-start";bk.onclick=()=>{repOpen=false;render()};
@@ -1408,7 +1428,6 @@ document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
   if(VOL&&!prefs.vol){const a=document.createElement("a");a.href="index.html?tab="+t.dataset.v;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove();return}
   view=t.dataset.v;edit=null;qe=null;cfm=null;sugOpen=false;repOpen=false;wakeOpen=false;if(view==="masjid"&&open==="__all"&&!$("q").value)open=null;render();toTop()});
 $("joinbtn").onclick=()=>needVol({mode:"join"});
-$("addlink").onclick=()=>{if(SITE){edit={mode:"suggest",name:$("q").value.trim(),pin:""}}else needVol({mode:"add",name:$("q").value.trim(),pin:""});render();toTop()};
 $("suggestbtn").onclick=()=>{edit={mode:"suggest"};render();toTop()};
 $("contribbtn").onclick=()=>{needVol({mode:"pick"});if(SITE)return;if(prefs.vol){$("q").placeholder="Find the masjid to update";$("q").focus()}};
 $("q").addEventListener("focus",()=>document.body.classList.add("searching"));
