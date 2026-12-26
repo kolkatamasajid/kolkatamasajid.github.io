@@ -42,7 +42,7 @@
 })();
 </script>
 
-<!-- KMA Masajid Timings v2.16 · 25 Dec 2026 (GitHub Pages + PWA) · Developed by Faiz Anwar -->
+<!-- KMA Masajid Timings v2.17 · 26 Dec 2026 (GitHub Pages + PWA) · Developed by Faiz Anwar -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.js"></script>
 <style>
@@ -294,7 +294,7 @@ details.join[open]>summary{margin-bottom:4px}
   </div>
   <p class="note" id="intro">Jamaat times shared by KMA volunteers. Pick your masjid, mark it as yours, and get reminders.</p>
 </div>
-<p class="ver">v2.16 · 25 Dec 2026</p>
+<p class="ver">v2.17 · 26 Dec 2026</p>
 </div>
 <script>
 (function(){var q=new URLSearchParams(location.search);window.VOL_ONLY=true;
@@ -408,7 +408,7 @@ function render(){
   if(edit&&edit.mode==="open"){open=edit.id;view="masjid";edit=null}
   if(view==="masjid")renderMasjid(v);else if(view==="jumuah")renderJumuah(v);else if(view==="times")renderTimes(v);else if(view==="today")renderToday(v);else if(view==="duas")renderDuas(v);else renderEid(v);
 }
-function renderMasjid(v){
+function renderMasjid(v){NP_REF=npRef();
   const sel=DATA.masajid.find(m=>m.id===(open||prefs.fav));
   const q=$("q").value.trim(),my=myList();
   if(!q&&my.length&&(prefs.favs.length||open==="__all")){const fc=el("div","favs");
@@ -428,11 +428,18 @@ function renderMasjid(v){
   if(h)v.appendChild(h); // v1.9: results first, hint below
 }
 const NP_KEYS=["fajr","zuhr","asr","maghrib","isha"];
-function nextNamaz(m){if(!["fajr","zuhr","asr","isha","jumuah1"].some(k=>(m.times||{})[k]&&m.times[k].length))return "";const now=ist(),ymd=ymdOf(now),nm=now.getUTCHours()*60+now.getUTCMinutes();
-  const f=ts=>ts.find(o=>!o.info&&NP_KEYS.includes(o.k)&&o.t!=null&&o.t>nm);
-  const x=f(dayTimes(m,ymd));
-  if(x){const d=x.t-nm;return "Next: "+x.name+" "+fmtAP(x.t)+" · in "+(d>=60?Math.floor(d/60)+" h ":"")+(d%60?d%60+" min":"").trim()}
-  const y=dayTimes(m,addDays(ymd,1)).find(o=>o.k==="fajr"&&o.t!=null);return y?"Next: Fajr "+fmtAP(y.t)+" · tomorrow":""}
+function nextNamaz(m){if(!["fajr","zuhr","asr","isha","jumuah1"].some(k=>(m.times||{})[k]&&m.times[k].length))return "";
+  const now=ist(),ymd=ymdOf(now),nm=now.getUTCHours()*60+now.getUTCMinutes();
+  const k=NP_REF.find(x=>x.t>nm);
+  if(!k){const y=dayTimes(m,addDays(ymd,1)).find(o=>o.k==="fajr");return y&&y.t!=null?"Next: Fajr "+fmtAP(y.t)+" · tomorrow":"Next: Fajr --"}
+  const o=dayTimes(m,ymd).find(x=>x.k===k.k);
+  if(!o||o.t==null)return "Next: "+k.n+" --";
+  const d=o.t-nm;if(d<=0)return "Next: "+k.n+" "+fmtAP(o.t);
+  return "Next: "+o.name+" "+fmtAP(o.t)+" · in "+(d>=60?Math.floor(d/60)+" h ":"")+(d%60?d%60+" min":"").trim()}
+// common reference for "which prayer is next": Fajr/Zuhr/Asr from typical times, Maghrib from sunset, Isha ~ 80 min after
+function npRef(){const ymd=ymdOf(ist()),f=isFri(ymd),mg=Math.ceil(sunset(ymd));
+  return[{k:"fajr",n:"Fajr",t:Math.floor(sunrise(ymd))-20},{k:"zuhr",n:f?"Jumu'ah":"Zuhr",t:f?13*60+45:14*60},{k:"asr",n:"Asr",t:mg-30},{k:"maghrib",n:"Maghrib",t:mg+25},{k:"isha",n:"Isha",t:21*60+30}]}
+let NP_REF=[];
 function listOf(list,right,onPick){
   const box=el("div","list");
   if(!list.length){box.appendChild(el("p","note empty","No masjid matches your search."));return box}
@@ -844,12 +851,11 @@ function renderJumuah(v){
   if(rest.length)v.appendChild(listOf(rest.map(x=>x.m),right,goMasjid));
   v.appendChild(Object.assign(el("p","note",after!=null?"Sorted by the first jamaat at or after "+fmt(after)+".":f.multi?"Sorted by last jamaat.":"Sorted by first jamaat."),{style:"margin-top:8px"}));
 }
-/* ---------- v2.16: Times tab (filter masajid by jamaat time of any namaz) ---------- */
+/* ---------- v2.17: Times tab (filter masajid by jamaat time of any namaz) ---------- */
 const TP=[["fajr","Fajr"],["zuhr","Zuhr"],["asr","Asr"],["maghrib","Maghrib"],["isha","Isha"]];
 flt.times={k:"",t:""};
 function tmOf(m,ymd,k){const x=dayTimes(m,ymd).find(o=>o.k===k);if(!x)return null;if(k==="zuhr"&&x.name==="Jumu'ah")return x.zuhr==null?null:x.zuhr;return x.t==null?null:x.t}
-function nextPrayerKey(){const now=ist(),ymd=ymdOf(now),nm=now.getUTCHours()*60+now.getUTCMinutes();
-  for(const m of DATA.masajid){const x=dayTimes(m,ymd).find(o=>!o.info&&NP_KEYS.includes(o.k)&&o.t!=null&&o.t>nm);if(x)return x.k}return "fajr"}
+function nextPrayerKey(){const now=ist(),nm=now.getUTCHours()*60+now.getUTCMinutes(),k=npRef().find(x=>x.t>nm);return k?k.k:"fajr"}
 function renderTimes(v){const ymd=ymdOf(ist()),f=flt.times;if(!f.k)f.k=nextPrayerKey();
   const pb=el("div","chips");pb.style.marginBottom="8px";
   TP.forEach(([k,n])=>{const c=el("button","chip"+(f.k===k?" on":""),n);c.type="button";c.setAttribute("aria-pressed",f.k===k);c.onclick=()=>{f.k=k;f.t="";render()};pb.appendChild(c)});
@@ -1273,7 +1279,7 @@ $("navhome").onclick=ev=>{const a=ev.currentTarget;if(a.dataset.go)return;let n=
   toast="To come back to the timings, tap ✕ at the top left of the next screen.";render();toTop();
   setTimeout(()=>{a.dataset.go="1";a.click();setTimeout(()=>{delete a.dataset.go},800)},1600)};
 
-/* ---------- v2.16: image cards for duas and janazah notices ---------- */
+/* ---------- v2.17: image cards for duas and janazah notices ---------- */
 const DUA_LINK=SITE_LINK+"?tab=duas";
 const ctitle=c=>((prefs.dlang||"hi")==="hi"&&c.th)?c.th:c.t;
 const duaLinkLine=()=>(prefs.dlang||"hi")==="hi"?"Hisnul Muslim ki poori dua series ke liye click karein:\n"+DUA_LINK:"For the complete duas of Hisnul Muslim, click:\n"+DUA_LINK;
@@ -1309,7 +1315,7 @@ async function drawJanCard(n){
   try{await document.fonts.ready}catch(e){}
   const li=logoImage();if(li){try{await li.decode()}catch(e){}}
   const W=1080,PAD=80,BG="#2b2f2d",TX="#e8e4d8",MUT="#a9aea9",LN="#4a504c",parts=janBody(n).split("\n\n");
-  const blocks=[{t:"MAYYAT KI KHABAR"+(n.upd?" · NAYI ITTELA":""),font:'28px '+SANS,color:MUT,lh:40,after:14,align:"center"},
+  const blocks=[{t:"ITTELA-E-WAFAT"+(n.upd?" · NAYI ITTELA":""),font:'28px '+SANS,color:MUT,lh:40,after:14,align:"center"},
     {t:INNA,font:'58px '+ARF,color:TX,lh:110,after:30,align:"center",rtl:true},
     {t:parts[0],font:'38px '+SANS,color:TX,lh:56,after:30,align:"center"}];
   parts.slice(1,-1).forEach(p=>blocks.push({t:p,font:'34px '+SANS,color:TX,lh:50,after:26,align:"left"}));
@@ -1340,7 +1346,7 @@ function shareRow(textMsg,mk,name,caption){const img=el("button","btn","Share as
 let HISN=null,hisnBusy=false,hisnErr=false,duaCh=null,duaQ="",duaSaved=false;
 const DUA_SZ=[18,21,27,33,40],dsz=()=>prefs.dsz==null?1:prefs.dsz;
 function hisnLoad(){if(HISN||hisnBusy)return;hisnBusy=true;hisnErr=false;
-  fetch("hisn.json?v=2.16").then(r=>r.json()).then(d=>{HISN=d}).catch(()=>{hisnErr=true}).finally(()=>{hisnBusy=false;if(view==="duas")render()})}
+  fetch("hisn.json?v=2.17").then(r=>r.json()).then(d=>{HISN=d}).catch(()=>{hisnErr=true}).finally(()=>{hisnBusy=false;if(view==="duas")render()})}
 function duaFav(k){return(prefs.dfav||[]).indexOf(k)>=0}
 function duaText(c,i){const d=c.d[i],hi=(prefs.dlang||"hi")==="hi"&&d.h;
   return KMA+"\n\n"+ctitle(c)+"\n\n"+d.a+"\n\n"+(d.p?d.p+"\n\n":"")+(hi?d.h:d.e)+(d.r>1?"\n("+d.r+" times)":"")+"\n\n"+duaLinkLine()}
@@ -1379,7 +1385,7 @@ function renderDuas(v){
     if(!n)box.appendChild(el("p","note",duaSaved&&!t?"No saved duas yet. Tap ♡ Save on any dua.":"Nothing found."))};
   q.oninput=()=>{duaQ=q.value;fill()};fill();w.append(q,bar,box,credit());v.appendChild(w)}
 
-/* ---------- v2.16: "timing wrong?" (public), janaza notices, volunteers check reports ---------- */
+/* ---------- v2.17: "timing wrong?" (public), janaza notices, volunteers check reports ---------- */
 let repOpen=false;
 const PRAYS=[["fajr","Fajr"],["zuhr","Zuhr"],["asr","Asr"],["maghrib","Maghrib"],["isha","Isha"],["jumuah","Jumu'ah"],["other","Other"]];
 function wrongForm(m){const c=el("div","card"),st={p:""};c.style.cssText="display:flex;flex-direction:column;gap:10px";
@@ -1396,7 +1402,7 @@ function wrongForm(m){const c=el("div","card"),st={p:""};c.style.cssText="displa
       msg.className="msg err";msg.textContent=r&&r.error==="busy"?"Too many reports right now. Please try later.":"Couldn't send. Please try again."}catch(e){msg.className="msg err";msg.textContent="Couldn't send. Check your connection."}
     go.disabled=false};
   c.append(msg,go);return c}
-/* ---------- v2.16: janaza notice (Hinglish), fuzzy place picker ---------- */
+/* ---------- v2.17: janaza notice (Hinglish), fuzzy place picker ---------- */
 const snd=s=>String(s||"").toLowerCase().replace(/masj[ie]e?d|musjid/g,"masjid").replace(/ee/g,"i").replace(/oo/g,"u").replace(/aa/g,"a").replace(/ph/g,"f").replace(/w/g,"v").replace(/[^a-z0-9]+/g," ").replace(/\b(no|number|nambar)\b/g," ").replace(/\s+/g," ").trim();
 const bgm=s=>{s=s.replace(/ /g,"");const o={};for(let i=0;i<s.length-1;i++){const k=s.substr(i,2);o[k]=(o[k]||0)+1}return o};
 const dice=(a,b)=>{if(a===b)return 1;if(a.length<2||b.length<2)return 0;const x=bgm(a),y=bgm(b);let n=0,t=0;for(const k in x){t+=x[k];if(y[k])n+=Math.min(x[k],y[k])}for(const k in y)t+=y[k];return t?2*n/t:0};
@@ -1442,16 +1448,20 @@ function janBody(n){const F=n.g==="F",all=(n.rel||[]).map(relLine).filter(Boolea
   o.push("Allah "+(F?"marhooma":"marhoom")+" ki maghfirat farmaye. Aameen.");
   return o.join("\n\n")}
 const INNA="إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ";
-const janMsg=n=>"*Mayyat ki khabar"+(n.upd?" (nayi ittela)":"")+"*\n"+INNA+"\n\n"+janBody(n);
+const janLink=n=>SITE_LINK+(n.id?"?jan="+n.id:"");
+const janMsg=n=>"*Ittela-e-Wafat"+(n.upd?" (nayi ittela)":"")+"*\n"+INNA+"\n\n"+janBody(n)+"\n\nPoori khabar: "+janLink(n);
 function janShort(n){const t=janBody(n).split("\n\n"),k=t.find(x=>/^(Date: |Namaz-e-janaza|Tadfeen)/.test(x))||"";return k.replace(/\nIn sha Allah\.$/,"").replace(/^In sha Allah\.$/,"")}
-function janazaBar(){const t=addDays(ymdOf(ist()),-1),L=((DATA&&DATA.janaza)||[]).filter(n=>n.date>=t);if(!L.length)return null;
+let JANON="";
+function janazaBar(){const t=addDays(ymdOf(ist()),-1);let L=((DATA&&DATA.janaza)||[]).filter(n=>n.date>=t);
+  if(JANON){L=L.filter(n=>String(n.id)===JANON);if(!L.length){const c=el("div","jan");c.append(el("b",null,"Ittela-e-Wafat"),el("small",null,"This notice is no longer active."));const a=el("button","btn ghost","Show current notices");a.type="button";a.onclick=()=>{JANON="";render()};c.appendChild(a);return c}}
+  if(!L.length)return null;
   const w=el("div");w.style.cssText="display:flex;flex-direction:column;gap:8px;margin-bottom:10px";
   L.forEach(n=>{const b=el("div","jan");
-    b.append(el("b",null,"Mayyat ki khabar"+(n.upd?" · updated":"")),el("span",null,janTitle(n)),el("small",null,janShort(n)));
+    b.append(el("b",null,"Ittela-e-Wafat"+(n.upd?" · updated":"")),el("span",null,janTitle(n)),el("small",null,janShort(n)));
     const full=el("div","janfull");full.hidden=true;full.append(el("p",null,INNA),el("p",null,janBody(n)));b.appendChild(full);
-    const bar=el("div","bar"),rd=el("button","btn ghost","Full notice ▾");rd.type="button";rd.onclick=()=>{full.hidden=!full.hidden;rd.textContent=full.hidden?"Full notice ▾":"Show less ▴"};bar.appendChild(rd);
+    full.hidden=!JANON;const bar=el("div","bar"),rd=el("button","btn ghost",JANON?"Show less ▴":"Full notice ▾");rd.type="button";rd.onclick=()=>{full.hidden=!full.hidden;rd.textContent=full.hidden?"Full notice ▾":"Show less ▴"};bar.appendChild(rd);
     [[n.nm,"Namaz directions ↗"],[n.bm,"Qabristan directions ↗"]].forEach(([u,l])=>{if(u){const a=el("a","btn ghost",l);a.href=u;a.target="_blank";a.rel="noopener";bar.appendChild(a)}});
-    const sr=shareRow(janMsg(n),()=>drawJanCard(n),"janazah-notice.png","Mayyat ki khabar: "+janTitle(n)+"\n"+janShort(n)+"\n\n"+SITE_LINK);bar.append(...sr.els);bar.appendChild(sr.note);
+    const sr=shareRow(janMsg(n),()=>drawJanCard(n),"janazah-notice.png","Ittela-e-Wafat: "+janTitle(n)+"\n"+janShort(n)+"\n\n"+janLink(n));bar.append(...sr.els);bar.appendChild(sr.note);
     if(prefs.vol){const mv=el("div","janmsg");mv.hidden=true;const ta=el("textarea");ta.readOnly=true;ta.rows=10;ta.value=janMsg(n);ta.style.cssText="width:100%;font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--surface);color:var(--ink)";
       const cp=el("button","btn ghost","Copy");cp.type="button";cp.onclick=async()=>{try{await navigator.clipboard.writeText(ta.value)}catch(e){ta.select();document.execCommand("copy")}cp.textContent="Copied ✓"};mv.append(ta,cp);
       const vm=el("button","btn ghost","View message");vm.type="button";vm.onclick=()=>{mv.hidden=!mv.hidden};bar.appendChild(vm);
@@ -1504,14 +1514,14 @@ function janazaForm(){const u=edit&&edit.upd,c=el("div","card"),T0=ymdOf(ist()),
     go.disabled=true;say("Sending…");
     const body={action:u?"janazaup":"janaza",row:u&&u.id,name:nm.value,gender:S.g,rel,addr:ad.value,jdate:S.d,nplace:N.name,nmap:N.maps,ntime:nTime.get(),same,bplace:same?"":B.name,bmap:same?"":B.maps,btime:same?"":bTime.get(),mobile:prefs.vol.mobile,pin:prefs.vol.pin};
     try{const r=await post(body);
-      if(r&&r.ok){const n={name:nm.value.trim(),g:S.g,rel,addr:ad.value.trim(),date:S.d,np:N.name,nt:nTime.get(),same,bp:same?"":B.name,bt:same?"":bTime.get(),upd:!!u};
+      if(r&&r.ok){const n={name:nm.value.trim(),g:S.g,rel,addr:ad.value.trim(),date:S.d,np:N.name,nt:nTime.get(),same,bp:same?"":B.name,bt:same?"":bTime.get(),upd:!!u,id:r.row};
         await load();VD=null;edit={mode:"janazadone",text:janMsg(n),n};render();toTop();return}
       say(r&&r.error==="limit"?"Too many notices today.":"Could not post. Please try again.",1)}catch(e){say("Could not post. Check your connection.",1)}
     go.disabled=false};
   c.append(msg,go);return c}
 function janazaDone(){const c=el("div","card");c.style.cssText="display:flex;flex-direction:column;gap:10px";
   c.append(el("h3",null,"Notice posted"),el("p","note","It is now on the public page. Please also share it on the KMA WhatsApp channel and in the groups where he was known. Sharing as an image is suggested for a long notice."));
-  const n=edit.n,sr=shareRow(edit.text,()=>drawJanCard(n),"janazah-notice.png","Mayyat ki khabar: "+janTitle(n)+"\n"+janShort(n)+"\n\n"+SITE_LINK);
+  const n=edit.n,sr=shareRow(edit.text,()=>drawJanCard(n),"janazah-notice.png","Ittela-e-Wafat: "+janTitle(n)+"\n"+janShort(n)+"\n\n"+janLink(n));
   const d=el("button","btn ghost","Done");d.type="button";d.onclick=()=>{edit=null;render();toTop()};c.append(...sr.els,sr.note,d);return c}
 function repView(){const w=el("div","card");w.style.cssText="display:flex;flex-direction:column;gap:12px";
   const bk=el("button","linkbtn","‹ Back");bk.style.alignSelf="flex-start";bk.onclick=()=>{repOpen=false;render()};
@@ -1548,6 +1558,7 @@ function volData(){if(!prefs.vol||VD||vdBusy)return;vdBusy=true;
 try{const c=JSON.parse(localStorage.getItem("km-data")||"null");if(c&&c.masajid&&c.masajid.length){DATA=c;DATA.masajid.sort((a,b)=>a.name.localeCompare(b.name));$("contrib").hidden=false;render()}}catch(e){}
 load().then(()=>{$("contrib").hidden=false;
   if(SITE&&START&&START.id&&DATA.masajid.some(m=>m.id===START.id)){open=START.id;view="masjid"}
+  if(SITE&&START&&START.jan){JANON=String(START.jan);view="masjid"}
   if(SITE&&START&&START.tab)view=START.tab; // e.g. ?page=site&tab=jumuah for the home page Friday widget
   if(SITE&&START&&START.suggest)edit={mode:"suggest"};
   if(VOL&&START&&START.join&&!prefs.vol)edit={mode:"gate",next:{mode:"pick"},join:true};
