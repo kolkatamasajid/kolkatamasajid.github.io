@@ -41,7 +41,7 @@
 })();
 </script>
 
-<!-- KMA Masajid Timings v2.18 · 30 Dec 2026 (GitHub Pages + PWA) · Developed by Faiz Anwar -->
+<!-- KMA Masajid Timings v2.19 · 30 Dec 2026 (GitHub Pages + PWA) · Developed by Faiz Anwar -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.js"></script>
 <style>
@@ -253,6 +253,9 @@ table.tt{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;f
 /* v2.2: register button on the volunteer sign-in page */
 details.join>summary{list-style:none;display:block;text-align:center;font-weight:700;color:#fff;border-radius:10px;padding:11px 14px;border:1px solid #a8831c;
   background:linear-gradient(180deg,#d4af37,#a8831c);box-shadow:0 4px 0 #7d6112,0 6px 12px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.35)}
+@font-face{font-family:"AmiriQuran";src:url("AmiriQuran-Regular.ttf") format("truetype");font-display:swap}
+.qtxt{font-family:"AmiriQuran",serif;direction:rtl;text-align:justify;line-height:2.4;background:#fffdf6;border:1px solid var(--line);border-radius:14px;padding:14px 12px;overflow-wrap:anywhere}
+.qbis{text-align:center;margin-bottom:6px}.qa{border-radius:8px;cursor:pointer;padding:2px 0}.qa.on{background:#f1e6bd}.qn{color:#a8831c;font-size:.8em}
 .vlogin{display:block;margin:0 0 8px auto;font:inherit;font-weight:700;font-size:12.5px;color:#4a3a05;border:1px solid #a8831c;border-radius:999px;padding:6px 12px;background:linear-gradient(180deg,#e6c75a,#c9a227);box-shadow:0 2px 0 #7d6112;cursor:pointer}
 .wn{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}.wn>div{background:#fffdf6;border-radius:16px;max-width:420px;width:100%;max-height:85vh;overflow:auto;padding:18px 16px;display:flex;flex-direction:column;gap:10px}.wn h3{margin:0;color:var(--accent)}.wn ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14px}.ftl{font-size:13px}.ftl a{color:var(--accent);font-weight:700;cursor:pointer;text-decoration:underline}
 details.join>summary::-webkit-details-marker{display:none}
@@ -276,6 +279,7 @@ details.join[open]>summary{margin-bottom:4px}
     <button class="tab" role="tab" data-v="today" aria-selected="false">Today</button>
     <button class="tab" role="tab" data-v="eid" aria-selected="false">Eid</button>
     <button class="tab" role="tab" data-v="duas" aria-selected="false">Duas</button>
+    <button class="tab" role="tab" data-v="quran" aria-selected="false">Quran</button>
   </div>
   <input id="q" type="search" placeholder="Search masjid name, area or pincode" aria-label="Search masjid">
   <div class="bar" id="nearbar" hidden style="align-items:center"><button class="btn ghost" id="nearbtn" type="button">📍 Near me</button><span class="note" id="nearnote"></span></div>
@@ -289,7 +293,7 @@ details.join[open]>summary{margin-bottom:4px}
   <p class="note" id="intro">Jamaat times shared by KMA volunteers. Pick your masjid, mark it as yours, and get reminders.</p>
 </div>
 <p class="ftl" style="text-align:center"><a id="fbk">Send feedback or issue</a> · <a id="feat">App features</a></p>
-<p class="ver">v2.18 · 30 Dec 2026</p>
+<p class="ver">v2.19 · 30 Dec 2026</p>
 </div>
 <script>
 (function(){var q=new URLSearchParams(location.search);window.SITE_MODE=true;
@@ -366,7 +370,7 @@ function matches(m){const q=$("q").value.trim().toLowerCase();if(!q)return true;
 
 /* views */
 function render(){
-  $("q").hidden=view==="duas";
+  $("q").hidden=view==="duas"||view==="quran";
   document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.v===view));
   const vt=$("vtop");vt.textContent="";vt.className=prefs.vol?"":"vtop";
   const home=()=>{const a=el("a","homelink","Public page ↗");a.href=SITE_LINK;a.target="_blank";a.rel="noopener";return a};
@@ -376,7 +380,7 @@ function render(){
   else if(VOL)vt.appendChild(home());
   $("contrib").hidden=!!prefs.vol;
   if(VOL){vt.hidden=!prefs.vol;$("q").hidden=!prefs.vol}
-  $("nearbar").hidden=!nearReady()||(VOL&&!prefs.vol);
+  $("nearbar").hidden=!nearReady()||(VOL&&!prefs.vol)||view==="duas"||view==="quran";
   const v=$("view");v.textContent="";
   if(!DATA)return;
   if(toast){v.appendChild(el("p","toast",toast));toast=""}
@@ -399,7 +403,7 @@ function render(){
   if(edit){v.appendChild(edit.mode==="gate"?gate():edit.mode==="suggest"?suggestForm():edit.mode==="wrong"||edit.mode==="feedback"?feedbackForm(DATA.masajid.find(x=>x.id===edit.id)):edit.mode==="features"?featuresView():edit.mode==="janaza"?janazaForm():edit.mode==="janazadone"?janazaDone():editor());return}
   if(VOL&&!prefs.vol){if(!edit||edit.mode!=="gate")edit={mode:"gate",next:{mode:"pick"}};edit.nocancel=true;v.appendChild(gate());return}
   if(edit&&edit.mode==="open"){open=edit.id;view="masjid";edit=null}
-  if(view==="masjid")renderMasjid(v);else if(view==="jumuah")renderJumuah(v);else if(view==="times")renderTimes(v);else if(view==="today")renderToday(v);else if(view==="duas")renderDuas(v);else renderEid(v);
+  if(view==="masjid")renderMasjid(v);else if(view==="jumuah")renderJumuah(v);else if(view==="times")renderTimes(v);else if(view==="today")renderToday(v);else if(view==="duas")renderDuas(v);else if(view==="quran")renderQuran(v);else renderEid(v);
 }
 function renderMasjid(v){NP_REF=npRef();
   const sel=DATA.masajid.find(m=>m.id===(open||prefs.fav));
@@ -807,6 +811,7 @@ const goMasjid=m=>{open=m.id;view="masjid";$("q").value="";render()};
 const fmtS=m=>((Math.floor(m/60)%12)||12)+":"+pad(m%60);
 function renderToday(v){
   const now=ist(),ymd=ymdOf(now),nowMin=now.getUTCHours()*60+now.getUTCMinutes(),fri=isFri(ymd);
+  if(fri){const f=el("div","hint");f.append(el("b",null,"Today is Jumu'ah. "),"Read Surah Al-Kahf. ");const b=el("button","btn ghost","Open Al-Kahf");b.type="button";b.onclick=()=>{view="quran";qrS=18;qrSel=null;qrJump=null;render();toTop()};f.appendChild(b);v.appendChild(f)}
   const keys=["fajr","zuhr","asr","maghrib","isha"],names={fajr:"Fajr",zuhr:fri?"Zuhr/Jumu'ah":"Zuhr",asr:"Asr",maghrib:"Maghrib",isha:"Isha"};
   const ids=myIds(),rk=m=>{const i=ids.indexOf(m.id);return i<0?999:i};
   const list=DATA.masajid.filter(matches).slice().sort((a,b)=>(NEAR?nd(a)-nd(b):0)||rk(a)-rk(b)||(a.pincode||"999999").localeCompare(b.pincode||"999999")||a.name.localeCompare(b.name));
@@ -1313,7 +1318,7 @@ function shareRow(textMsg,mk,name,caption){const img=el("button","btn","Share as
 let HISN=null,hisnBusy=false,hisnErr=false,duaCh=null,duaQ="",duaSaved=false;
 const DUA_SZ=[18,21,27,33,40],dsz=()=>prefs.dsz==null?1:prefs.dsz;
 function hisnLoad(){if(HISN||hisnBusy)return;hisnBusy=true;hisnErr=false;
-  fetch("hisn.json?v=2.18").then(r=>r.json()).then(d=>{HISN=d}).catch(()=>{hisnErr=true}).finally(()=>{hisnBusy=false;if(view==="duas")render()})}
+  fetch("hisn.json?v=2.19").then(r=>r.json()).then(d=>{HISN=d}).catch(()=>{hisnErr=true}).finally(()=>{hisnBusy=false;if(view==="duas")render()})}
 function duaFav(k){return(prefs.dfav||[]).indexOf(k)>=0}
 function duaText(c,i){const d=c.d[i],hi=(prefs.dlang||"hi")==="hi"&&d.h;
   return KMA+"\n\n"+ctitle(c)+"\n\n"+d.a+"\n\n"+(d.p?d.p+"\n\n":"")+(hi?d.h:d.e)+(d.r>1?"\n("+d.r+" times)":"")+"\n\n"+duaLinkLine()}
@@ -1321,19 +1326,19 @@ function duaCard(c,i){const d=c.d[i],k=c.n+"."+i,card=el("div","card dua");
   const ar=el("p","dar",d.a);ar.dir="rtl";ar.lang="ar";ar.style.fontSize=DUA_SZ[dsz()]+"px";card.appendChild(ar);
   if(d.p)card.appendChild(el("p","dpr",d.p));
   const hi=(prefs.dlang||"hi")==="hi"&&d.h;card.appendChild(el("p","dme",hi?d.h:d.e));
-  if((prefs.dlang||"hi")==="hi"&&!d.h)card.appendChild(el("span","note","English meaning (Hinglish for this long dua is not ready yet)."));
+  if((prefs.dlang||"hi")==="hi"&&!d.h)card.appendChild(el("span","note","English meaning (Roman Urdu for this long dua is not ready yet)."));
   if(d.r>1)card.appendChild(el("span","pill","Read "+d.r+" times"));
   const bar=el("div","bar"),sv=el("button","btn ghost",duaFav(k)?"♥ Saved":"♡ Save");sv.type="button";sv.setAttribute("aria-pressed",duaFav(k));
   sv.onclick=()=>{const a=prefs.dfav||[];prefs.dfav=duaFav(k)?a.filter(x=>x!==k):a.concat(k);save();render()};
   const sr=shareRow(duaText(c,i),()=>drawDuaCard(c,i),"dua-"+c.n+"-"+(i+1)+".png",ctitle(c)+"\n\n"+duaLinkLine());
   bar.append(sv,...sr.els);bar.appendChild(sr.note);card.appendChild(bar);return card}
 function duaControls(){const w=el("div","bar");w.style.alignItems="center";
-  [["hi","Hinglish"],["en","English"]].forEach(([k,n])=>{const b=el("button","chip"+((prefs.dlang||"hi")===k?" on":""),n);b.type="button";b.setAttribute("aria-pressed",(prefs.dlang||"hi")===k);
+  [["hi","Roman Urdu"],["en","English"]].forEach(([k,n])=>{const b=el("button","chip"+((prefs.dlang||"hi")===k?" on":""),n);b.type="button";b.setAttribute("aria-pressed",(prefs.dlang||"hi")===k);
     b.onclick=()=>{prefs.dlang=k;save();render()};w.appendChild(b)});
   [["A−","Smaller Arabic text",-1],["A+","Bigger Arabic text",1]].forEach(([t,l,d])=>{const sz=el("button","chip",t);sz.type="button";sz.setAttribute("aria-label",l);sz.onclick=()=>{prefs.dsz=Math.max(0,Math.min(DUA_SZ.length-1,dsz()+d));save();render()};w.appendChild(sz)});return w}
 function renderDuas(v){
   if(!HISN){hisnLoad();v.appendChild(el("p","note",hisnErr?"Couldn't load the duas. Check your connection and refresh.":"Loading duas…"));return}
-  const credit=()=>el("p","note","Hisnul Muslim, compiled by Sa'id bin Ali bin Wahf al-Qahtani. Hinglish meanings are KMA's simple wording. For finer points please ask a scholar.");
+  const credit=()=>el("p","note","Hisnul Muslim, compiled by Sa'id bin Ali bin Wahf al-Qahtani. Roman Urdu meanings are KMA's simple wording. For finer points please ask a scholar.");
   if(duaCh!=null){const c=HISN.find(x=>x.n===duaCh);if(!c){duaCh=null;render();return}
     const w=el("div");w.style.cssText="display:flex;flex-direction:column;gap:12px";
     const bk=el("button","linkbtn","‹ All duas");bk.style.alignSelf="flex-start";bk.onclick=()=>{duaCh=null;render();toTop()};
@@ -1371,25 +1376,99 @@ function feedbackForm(m){const c=el("div","card"),st={t:m?"timing":""};c.style.c
       err(r&&r.error==="busy"?"Too many messages right now. Please try later.":"Couldn't send. Please try again.")}catch(e){err("Couldn't send. Check your connection.")}
     go.disabled=false};
   c.append(msg,go);return c}
-/* ---------- v2.18: app features page and "what's new" popup ---------- */
-const APPVER="2.18";
+/* ---------- v2.19: Quran (Arabic only; Tanzil Uthmani text, Amiri Quran font) ---------- */
+const keepY=()=>{const y=window.scrollY;render();window.scrollTo(0,y)};
+let QR=null,qrErr=false,qrLoading=false,qrS=null,qrTab="surah",qrQ="",qrSel=null,qrJump=null;
+function qrLoad(){if(qrLoading)return;qrLoading=true;fetch("quran.json?v="+APPVER).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{QR=d;render()}).catch(()=>{qrErr=true;render()})}
+const AIN=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+const QSZ=[22,26,30,36,44];
+const qsz=()=>Math.min(Math.max(Number(prefs.qsz==null?1:prefs.qsz),0),QSZ.length-1);
+const sname=n=>QR.s[n].t+" ("+QR.s[n].e+")";
+const qLink=SITE_LINK+"?tab=quran";
+function qText(s,a){return KMA+"\n\n"+QR.s[s].a[a-1]+"\n\n— Surah "+QR.s[s].t+" ("+s+":"+a+")\n\nRead the Quran in the KMA app: "+qLink}
+async function drawAyahCard(s,a){
+  try{await document.fonts.ready;await document.fonts.load('56px AmiriQuran')}catch(e){}
+  const li=logoImage();if(li){try{await li.decode()}catch(e){}}
+  const W=1080,PAD=70,G="#004d26",GOLD="#d4af37",WH="#f5deb3",CREAM="#fdfaf3",INK="#1f2a24",MUT="#5f6b63",HEAD=200;
+  const blocks=[{t:QR.s[s].a[a-1]+" \u06DD"+AIN(a),font:'58px AmiriQuran, '+ARF,color:INK,lh:118,after:26,align:"center",rtl:true},{t:"Surah "+QR.s[s].t+" ("+QR.s[s].e+") · "+s+":"+a,font:'bold 32px '+SANS,color:"#a8831c",lh:46,after:0,align:"center"}];
+  const L=layoutBlocks(blocks,W-2*PAD),FOOT=190,H=HEAD+56+L.h+56+FOOT;
+  const cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
+  x.fillStyle=CREAM;x.fillRect(0,0,W,H);x.fillStyle=G;x.fillRect(0,0,W,HEAD);x.fillStyle=GOLD;x.fillRect(0,HEAD,W,6);
+  const hasLogo=logoCircle(x,li,PAD+62,100,62,GOLD,CREAM),TX=hasLogo?PAD+150:PAD;
+  x.textAlign="left";x.fillStyle="#ffffff";let fs=38;x.font='bold '+fs+'px '+SANS;while(x.measureText("Kolkata Masajid Association").width>W-PAD-TX&&fs>24){fs--;x.font='bold '+fs+'px '+SANS}
+  x.fillText("Kolkata Masajid Association",TX,92);x.fillStyle=GOLD;x.font='bold 28px '+SANS;x.fillText("THE HOLY QURAN",TX,134);
+  paintBlocks(x,L.out,HEAD+56,W,PAD);
+  const fy=H-FOOT;x.fillStyle=G;x.fillRect(0,fy,W,FOOT);x.fillStyle=GOLD;x.fillRect(0,fy,W,6);
+  x.textAlign="center";x.fillStyle="#ffffff";x.font='30px '+SANS;x.fillText("Read the Quran in the KMA app",W/2,fy+78);
+  x.fillStyle=GOLD;x.font='bold 36px '+SANS;x.fillText("kolkatamasajid.github.io/?tab=quran",W/2,fy+130);
+  return cv}
+function qCredit(){const p=el("p","note");p.append("Arabic text: Tanzil Project (",Object.assign(el("a",null,"tanzil.net"),{href:"https://tanzil.net",target:"_blank",rel:"noopener"}),"), Creative Commons Attribution 3.0, used unchanged. Font: Amiri Quran (SIL Open Font License). Please also keep a printed mushaf for recitation.");return p}
+function qSaved(){return prefs.qsave||(prefs.qsave=[])}
+function renderQuran(v){
+  if(!QR){qrLoad();v.appendChild(el("p","note",qrErr?"Couldn't load the Quran. Check your connection and refresh.":"Loading the Quran…"));return}
+  if(qrS!=null){qrReader(v);return}
+  const w=el("div");w.style.cssText="display:flex;flex-direction:column;gap:10px";
+  w.append(el("h3",null,"The Holy Quran"),el("p","note","Arabic text. Translations will be added later in sha Allah."));
+  if(isFri(ymdOf(ist()))){const f=el("div","hint");f.append(el("b",null,"Today is Jumu'ah. "),"Read Surah Al-Kahf.");const b=el("button","btn ghost","Open Al-Kahf");b.type="button";b.onclick=()=>{qrS=18;qrSel=null;render();toTop()};f.appendChild(b);w.appendChild(f)}
+  const ll=prefs.qlast;if(ll&&QR.s[ll.s]){const b=el("button","btn","Continue: "+QR.s[ll.s].t+" · ayah "+ll.a);b.type="button";b.onclick=()=>{qrS=ll.s;qrJump=ll.a;render();toTop()};w.appendChild(b)}
+  const bar=el("div","bar"),ns=qSaved().length;[["surah","Surah"],["juz","Juz"],["saved","♥ Saved"+(ns?" ("+ns+")":"")]].forEach(([k,n])=>{const b=el("button","chip"+(qrTab===k?" on":""),n);b.type="button";b.onclick=()=>{qrTab=k;render()};bar.appendChild(b)});w.appendChild(bar);
+  const box=el("div","dlist");
+  if(qrTab==="surah"){const q=el("input");q.type="search";q.placeholder="Search surah name or number";q.value=qrQ;q.setAttribute("aria-label","Search surah");w.appendChild(q);
+    const fill=()=>{box.textContent="";const t=qrQ.trim().toLowerCase().replace(/[^a-z0-9 ]/g,"");let n=0;
+      for(let i=1;i<=114;i++){const S=QR.s[i];if(t&&!(i+" "+S.t+" "+S.e+" "+S.n).toLowerCase().replace(/[^a-z0-9 ]/g,"").includes(t)&&String(i)!==t)continue;n++;
+        const b=el("button","dli",i+". "+S.t+" · "+S.e);b.type="button";const r=el("span",null,S.n+" · "+S.a.length);b.appendChild(r);b.onclick=()=>{qrS=i;qrSel=null;qrJump=null;render();toTop()};box.appendChild(b)}
+      if(!n)box.appendChild(el("p","note","Nothing found."))};
+    q.oninput=()=>{qrQ=q.value;fill()};fill()}
+  else if(qrTab==="juz"){QR.j.forEach(([s,a],i)=>{const b=el("button","dli","Juz "+(i+1)+" · "+QR.s[s].t+" "+s+":"+a);b.type="button";b.onclick=()=>{qrS=s;qrJump=a;qrSel=null;render()};box.appendChild(b)})}
+  else{const L=qSaved();if(!L.length)box.appendChild(el("p","note","No saved ayahs yet. Tap an ayah and choose ♡ Save."));
+    L.forEach(k=>{const [s,a]=k.split(":").map(Number);if(!QR.s[s]||!QR.s[s].a[a-1])return;const b=el("button","dli",QR.s[s].t+" "+s+":"+a);b.type="button";const sn=QR.s[s].a[a-1];b.appendChild(el("span",null,sn.length>34?sn.slice(0,34)+"…":sn));b.lastChild.style.cssText="direction:rtl;font-family:AmiriQuran,serif";b.onclick=()=>{qrS=s;qrJump=a;qrSel=null;render()};box.appendChild(b)})}
+  w.append(box,qCredit());v.appendChild(w)}
+function qrReader(v){const S=QR.s[qrS],w=el("div");w.style.cssText="display:flex;flex-direction:column;gap:12px";
+  const bk=el("button","linkbtn","‹ All surahs");bk.style.alignSelf="flex-start";bk.onclick=()=>{qrS=null;qrSel=null;render();toTop()};
+  const ctl=el("div","bar");[["A−",-1],["A+",1]].forEach(([n,d])=>{const b=el("button","chip",n);b.type="button";b.onclick=()=>{prefs.qsz=Math.min(Math.max(qsz()+d,0),QSZ.length-1);save();keepY()};ctl.appendChild(b)});
+  const nav=el("div","bar");if(qrS>1){const b=el("button","chip","‹ "+QR.s[qrS-1].t);b.type="button";b.onclick=()=>{qrS--;qrSel=null;qrJump=null;render();toTop()};nav.appendChild(b)}
+  if(qrS<114){const b=el("button","chip",QR.s[qrS+1].t+" ›");b.type="button";b.onclick=()=>{qrS++;qrSel=null;qrJump=null;render();toTop()};nav.appendChild(b)}
+  const hd=el("div");hd.style.cssText="text-align:center";const ar=el("div",null,"سُورَةُ "+S.n);ar.style.cssText="font-family:AmiriQuran,serif;font-size:34px;direction:rtl";
+  hd.append(ar,el("b",null,qrS+". "+sname(qrS)),el("p","note",S.a.length+" ayahs · "+(S.m==="M"?"Meccan":"Medinan")));
+  w.append(bk,hd,ctl);
+  const tx=el("div","qtxt");tx.style.fontSize=QSZ[qsz()]+"px";
+  if(qrS!==1&&qrS!==9){const bs=el("div","qbis",QR.s[1].a[0]);tx.appendChild(bs)}
+  const flow=el("div","qflow");
+  S.a.forEach((t,i)=>{const a=i+1,sp=el("span","qa"+(qrSel===a?" on":""));sp.dataset.a=a;sp.append(t+" ");const n=el("span","qn","\u06DD"+AIN(a));sp.appendChild(n);sp.append(" ");
+    sp.onclick=()=>{qrSel=qrSel===a?null:a;keepY()};flow.appendChild(sp)});
+  tx.appendChild(flow);w.appendChild(tx);
+  if(qrSel){const a=qrSel,key=qrS+":"+a,c=el("div","card qact");c.style.cssText="position:sticky;bottom:8px;display:flex;flex-direction:column;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.2)";
+    c.appendChild(el("b",null,"Surah "+S.t+" "+key));
+    const bar=el("div","bar"),has=qSaved().includes(key);
+    const sv=el("button","btn ghost",has?"♥ Saved":"♡ Save");sv.type="button";sv.onclick=()=>{const L=qSaved();const i=L.indexOf(key);if(i<0)L.push(key);else L.splice(i,1);save();keepY()};
+    const lr=el("button","btn ghost","Mark as last read");lr.type="button";lr.onclick=()=>{prefs.qlast={s:qrS,a};save();toast="Last read: "+S.t+" ayah "+a;keepY()};
+    bar.append(sv,lr);c.appendChild(bar);
+    const sr=shareRow(qText(qrS,a),()=>drawAyahCard(qrS,a),"quran-"+qrS+"-"+a+".png",KMA+"\n\nSurah "+S.t+" "+key+"\nRead the Quran in the KMA app: "+qLink);
+    const b2=el("div","bar");sr.els.forEach(x=>b2.appendChild(x));c.append(b2,sr.note);w.appendChild(c)}
+  w.append(nav,qCredit());v.appendChild(w);
+  if(!prefs.qlast||prefs.qlast.s!==qrS){}
+  if(qrJump){const j=qrJump;qrJump=null;setTimeout(()=>{const t=document.querySelector('.qa[data-a="'+j+'"]');if(t){t.scrollIntoView({block:"center"});t.classList.add("on")}},50)}}
+
+/* ---------- v2.19: app features page and "what's new" popup ---------- */
+const APPVER="2.19";
 const FEATS=[["Find your masjid",["Search by masjid name, area or pincode, or tap Near me.","Each masjid shows its jamaat times, a Next line (the next namaz) and its location.","Save your masjid as a favourite and get reminders."]],
  ["Times tab",["Pick a namaz and a jamaat time to see every masjid that prays then.","Works together with search and Near me."]],
  ["Jumu'ah tab",["See Jumu'ah timings, filter by time, and find a masjid near you."]],
  ["Today and Eid",["Today shows the day's prayer times. Eid shows Eid namaz timings when announced."]],
  ["Ittela-e-Wafat (janazah notices)",["Volunteers post janazah notices with date, time and place.","Share the notice on WhatsApp as text or as an image."]],
- ["Duas",["Hisnul Muslim duas in Arabic, Hinglish and English, with save, share as text or image."]],
+ ["Duas",["Hisnul Muslim duas in Arabic, Roman Urdu and English, with save, share as text or image."]],
+ ["Quran",["The Holy Quran in Arabic, surah by surah or by juz, with text size, last read, saved ayahs and share as text or image.","On Fridays a reminder to read Surah Al-Kahf."]],
  ["Help us keep timings correct",["Volunteers update times and add masajid. Anyone can send a missing time or a problem with Send feedback or issue."]]];
 function featuresView(){const c=el("div","card");c.style.cssText="display:flex;flex-direction:column;gap:10px";
   const bk=el("button","linkbtn","‹ Back");bk.style.alignSelf="flex-start";bk.onclick=()=>{edit=null;render()};c.append(bk,el("h3",null,"What this app can do"));
   FEATS.forEach(([h,l])=>{c.appendChild(el("b",null,h));const u=el("ul");u.style.cssText="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14px";l.forEach(x=>u.appendChild(el("li",null,x)));c.appendChild(u)});return c}
-const WN=["Next namaz line on every masjid, and a new Times tab to find who prays when.","Ittela-e-Wafat notices now show the date and a link to the full notice.","Send feedback or issue: tell the KMA admins about a wrong time or a problem.","Search now sits below the tabs, and tabs are bigger."];
+const WN=["New Quran tab: read the Holy Quran in Arabic, save ayahs, share them, and pick up where you left off. Translations will come later in sha Allah.","On Fridays, a reminder to read Surah Al-Kahf.","The Duas language is now called Roman Urdu."];
 function showWhatsNew(){if(prefs.wn===APPVER)return;prefs.wn=APPVER;save();
   const o=el("div","wn"),b=el("div");o.appendChild(b);b.appendChild(el("h3",null,"What's new in v"+APPVER));
   const u=el("ul");WN.forEach(x=>u.appendChild(el("li",null,x)));b.appendChild(u);
   const bar=el("div","bar"),ok=el("button","btn","Got it");ok.type="button";ok.onclick=()=>o.remove();
   const ft=el("button","btn ghost","See all features");ft.type="button";ft.onclick=()=>{o.remove();edit={mode:"features"};render();toTop()};bar.append(ok,ft);b.appendChild(bar);document.body.appendChild(o)}
-/* ---------- v2.17: janaza notice (Hinglish), fuzzy place picker ---------- */
+/* ---------- v2.17: janaza notice (Roman Urdu), fuzzy place picker ---------- */
 const snd=s=>String(s||"").toLowerCase().replace(/masj[ie]e?d|musjid/g,"masjid").replace(/ee/g,"i").replace(/oo/g,"u").replace(/aa/g,"a").replace(/ph/g,"f").replace(/w/g,"v").replace(/[^a-z0-9]+/g," ").replace(/\b(no|number|nambar)\b/g," ").replace(/\s+/g," ").trim();
 const bgm=s=>{s=s.replace(/ /g,"");const o={};for(let i=0;i<s.length-1;i++){const k=s.substr(i,2);o[k]=(o[k]||0)+1}return o};
 const dice=(a,b)=>{if(a===b)return 1;if(a.length<2||b.length<2)return 0;const x=bgm(a),y=bgm(b);let n=0,t=0;for(const k in x){t+=x[k];if(y[k])n+=Math.min(x[k],y[k])}for(const k in y)t+=y[k];return t?2*n/t:0};
