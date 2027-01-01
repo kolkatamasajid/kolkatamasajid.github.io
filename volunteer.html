@@ -42,7 +42,7 @@
 })();
 </script>
 
-<!-- KMA Masajid Timings v2.19 · 30 Dec 2026 (GitHub Pages + PWA) · Developed by Faiz Anwar -->
+<!-- KMA Masajid Timings v2.21 · 1 Jan 2027 (GitHub Pages + PWA) · Developed by Faiz Anwar -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.js"></script>
 <style>
@@ -269,6 +269,9 @@ details.join>summary{list-style:none;display:block;text-align:center;font-weight
 details.join>summary::-webkit-details-marker{display:none}
 details.join[open]>summary{margin-bottom:4px}
 </style>
+<link rel="stylesheet" href="redesign.css">
+<style>body{padding-bottom:12px}</style>
+<script>try{if(localStorage.getItem("km-theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}</script>
 <script data-goatcounter="https://kolkatamasajid.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -301,7 +304,7 @@ details.join[open]>summary{margin-bottom:4px}
   <p class="note" id="intro">Jamaat times shared by KMA volunteers. Pick your masjid, mark it as yours, and get reminders.</p>
 </div>
 <p class="ftl" style="text-align:center"><a id="fbk">Send feedback or issue</a> · <a id="feat">App features</a></p>
-<p class="ver">v2.19 · 30 Dec 2026</p>
+<p class="ver">v2.21 · 1 Jan 2027</p>
 </div>
 <script>
 (function(){var q=new URLSearchParams(location.search);window.VOL_ONLY=true;
@@ -1348,7 +1351,7 @@ function shareRow(textMsg,mk,name,caption){const img=el("button","btn","Share as
 let HISN=null,hisnBusy=false,hisnErr=false,duaCh=null,duaQ="",duaSaved=false;
 const DUA_SZ=[18,21,27,33,40],dsz=()=>prefs.dsz==null?1:prefs.dsz;
 function hisnLoad(){if(HISN||hisnBusy)return;hisnBusy=true;hisnErr=false;
-  fetch("hisn.json?v=2.19").then(r=>r.json()).then(d=>{HISN=d}).catch(()=>{hisnErr=true}).finally(()=>{hisnBusy=false;if(view==="duas")render()})}
+  fetch("hisn.json?v=2.21").then(r=>r.json()).then(d=>{HISN=d}).catch(()=>{hisnErr=true}).finally(()=>{hisnBusy=false;if(view==="duas")render()})}
 function duaFav(k){return(prefs.dfav||[]).indexOf(k)>=0}
 function duaText(c,i){const d=c.d[i],hi=(prefs.dlang||"hi")==="hi"&&d.h;
   return KMA+"\n\n"+ctitle(c)+"\n\n"+d.a+"\n\n"+(d.p?d.p+"\n\n":"")+(hi?d.h:d.e)+(d.r>1?"\n("+d.r+" times)":"")+"\n\n"+duaLinkLine()}
@@ -1415,12 +1418,13 @@ const QSZ=[22,26,30,36,44];
 const qsz=()=>Math.min(Math.max(Number(prefs.qsz==null?1:prefs.qsz),0),QSZ.length-1);
 const sname=n=>QR.s[n].t+" ("+QR.s[n].e+")";
 const qLink=SITE_LINK+"?tab=quran";
-function qText(s,a){return KMA+"\n\n"+QR.s[s].a[a-1]+"\n\n— Surah "+QR.s[s].t+" ("+s+":"+a+")\n\nRead the Quran in the KMA app: "+qLink}
+function qAy(s,a){const t=QR.s[s].a[a-1];if(a===1&&s!==1&&s!==9){const e="\u0671\u0644\u0631\u0651\u064E\u062D\u0650\u064A\u0645\u0650 ",k=t.indexOf(e);if(k>0&&k<45)return t.slice(k+e.length)}return t}
+function qText(s,a){return KMA+"\n\n"+qAy(s,a)+"\n\n— Surah "+QR.s[s].t+" ("+s+":"+a+")\n\nRead the Quran in the KMA app: "+qLink}
 async function drawAyahCard(s,a){
   try{await document.fonts.ready;await document.fonts.load('56px AmiriQuran')}catch(e){}
   const li=logoImage();if(li){try{await li.decode()}catch(e){}}
   const W=1080,PAD=70,G="#004d26",GOLD="#d4af37",WH="#f5deb3",CREAM="#fdfaf3",INK="#1f2a24",MUT="#5f6b63",HEAD=200;
-  const blocks=[{t:QR.s[s].a[a-1]+" \u06DD"+AIN(a),font:'58px AmiriQuran, '+ARF,color:INK,lh:118,after:26,align:"center",rtl:true},{t:"Surah "+QR.s[s].t+" ("+QR.s[s].e+") · "+s+":"+a,font:'bold 32px '+SANS,color:"#a8831c",lh:46,after:0,align:"center"}];
+  const blocks=[{t:qAy(s,a)+" \u06DD"+AIN(a),font:'58px AmiriQuran, '+ARF,color:INK,lh:118,after:26,align:"center",rtl:true},{t:"Surah "+QR.s[s].t+" ("+QR.s[s].e+") · "+s+":"+a,font:'bold 32px '+SANS,color:"#a8831c",lh:46,after:0,align:"center"}];
   const L=layoutBlocks(blocks,W-2*PAD),FOOT=190,H=HEAD+56+L.h+56+FOOT;
   const cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
   x.fillStyle=CREAM;x.fillRect(0,0,W,H);x.fillStyle=G;x.fillRect(0,0,W,HEAD);x.fillStyle=GOLD;x.fillRect(0,HEAD,W,6);
@@ -1451,7 +1455,7 @@ function renderQuran(v){
     q.oninput=()=>{qrQ=q.value;fill()};fill()}
   else if(qrTab==="juz"){QR.j.forEach(([s,a],i)=>{const b=el("button","dli","Juz "+(i+1)+" · "+QR.s[s].t+" "+s+":"+a);b.type="button";b.onclick=()=>{qrS=s;qrJump=a;qrSel=null;render()};box.appendChild(b)})}
   else{const L=qSaved();if(!L.length)box.appendChild(el("p","note","No saved ayahs yet. Tap an ayah and choose ♡ Save."));
-    L.forEach(k=>{const [s,a]=k.split(":").map(Number);if(!QR.s[s]||!QR.s[s].a[a-1])return;const b=el("button","dli",QR.s[s].t+" "+s+":"+a);b.type="button";const sn=QR.s[s].a[a-1];b.appendChild(el("span",null,sn.length>34?sn.slice(0,34)+"…":sn));b.lastChild.style.cssText="direction:rtl;font-family:AmiriQuran,serif";b.onclick=()=>{qrS=s;qrJump=a;qrSel=null;render()};box.appendChild(b)})}
+    L.forEach(k=>{const [s,a]=k.split(":").map(Number);if(!QR.s[s]||!QR.s[s].a[a-1])return;const b=el("button","dli",QR.s[s].t+" "+s+":"+a);b.type="button";const sn=qAy(s,a);b.appendChild(el("span",null,sn.length>34?sn.slice(0,34)+"…":sn));b.lastChild.style.cssText="direction:rtl;font-family:AmiriQuran,serif";b.onclick=()=>{qrS=s;qrJump=a;qrSel=null;render()};box.appendChild(b)})}
   w.append(box,qCredit());v.appendChild(w)}
 function qrReader(v){const S=QR.s[qrS],w=el("div");w.style.cssText="display:flex;flex-direction:column;gap:12px";
   const bk=el("button","linkbtn","‹ All surahs");bk.style.alignSelf="flex-start";bk.onclick=()=>{qrS=null;qrSel=null;render();toTop()};
@@ -1464,7 +1468,7 @@ function qrReader(v){const S=QR.s[qrS],w=el("div");w.style.cssText="display:flex
   const tx=el("div","qtxt");tx.style.fontSize=QSZ[qsz()]+"px";
   if(qrS!==1&&qrS!==9){const bs=el("div","qbis",QR.s[1].a[0]);tx.appendChild(bs)}
   const flow=el("div","qflow");
-  S.a.forEach((t,i)=>{const a=i+1,sp=el("span","qa"+(qrSel===a?" on":""));sp.dataset.a=a;sp.append(t+" ");const n=el("span","qn","\u06DD"+AIN(a));sp.appendChild(n);sp.append(" ");
+  S.a.forEach((t0,i)=>{const a=i+1,t=qAy(qrS,a),sp=el("span","qa"+(qrSel===a?" on":""));sp.dataset.a=a;sp.append(t+" ");const n=el("span","qn","\u06DD"+AIN(a));sp.appendChild(n);sp.append(" ");
     sp.onclick=()=>{qrSel=qrSel===a?null:a;keepY()};flow.appendChild(sp)});
   tx.appendChild(flow);w.appendChild(tx);
   if(qrSel){const a=qrSel,key=qrS+":"+a,c=el("div","card qact");c.style.cssText="position:sticky;bottom:8px;display:flex;flex-direction:column;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.2)";
@@ -1480,7 +1484,7 @@ function qrReader(v){const S=QR.s[qrS],w=el("div");w.style.cssText="display:flex
   if(qrJump){const j=qrJump;qrJump=null;setTimeout(()=>{const t=document.querySelector('.qa[data-a="'+j+'"]');if(t){t.scrollIntoView({block:"center"});t.classList.add("on")}},50)}}
 
 /* ---------- v2.19: app features page and "what's new" popup ---------- */
-const APPVER="2.19";
+const APPVER="2.21";
 const FEATS=[["Find your masjid",["Search by masjid name, area or pincode, or tap Near me.","Each masjid shows its jamaat times, a Next line (the next namaz) and its location.","Save your masjid as a favourite and get reminders."]],
  ["Times tab",["Pick a namaz and a jamaat time to see every masjid that prays then.","Works together with search and Near me."]],
  ["Jumu'ah tab",["See Jumu'ah timings, filter by time, and find a masjid near you."]],
@@ -1492,7 +1496,7 @@ const FEATS=[["Find your masjid",["Search by masjid name, area or pincode, or ta
 function featuresView(){const c=el("div","card");c.style.cssText="display:flex;flex-direction:column;gap:10px";
   const bk=el("button","linkbtn","‹ Back");bk.style.alignSelf="flex-start";bk.onclick=()=>{edit=null;render()};c.append(bk,el("h3",null,"What this app can do"));
   FEATS.forEach(([h,l])=>{c.appendChild(el("b",null,h));const u=el("ul");u.style.cssText="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14px";l.forEach(x=>u.appendChild(el("li",null,x)));c.appendChild(u)});return c}
-const WN=["New Quran tab: read the Holy Quran in Arabic, save ayahs, share them, and pick up where you left off. Translations will come later in sha Allah.","On Fridays, a reminder to read Surah Al-Kahf.","The Duas language is now called Roman Urdu."];
+const WN=["Version updated with small improvements."];
 function showWhatsNew(){if(prefs.wn===APPVER)return;prefs.wn=APPVER;save();
   const o=el("div","wn"),b=el("div");o.appendChild(b);b.appendChild(el("h3",null,"What's new in v"+APPVER));
   const u=el("ul");WN.forEach(x=>u.appendChild(el("li",null,x)));b.appendChild(u);
