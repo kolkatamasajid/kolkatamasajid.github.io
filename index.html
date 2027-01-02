@@ -41,7 +41,7 @@
 })();
 </script>
 
-<!-- KMA Masajid Timings v2.21 · 1 Jan 2027 (GitHub Pages + PWA) · Developed by Faiz Anwar -->
+<!-- KMA Masajid Timings v2.22 · 1 Jan 2027 (GitHub Pages + PWA) · Developed by Faiz Anwar -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.js"></script>
 <style>
@@ -294,7 +294,7 @@ details.join[open]>summary{margin-bottom:4px}
   <p class="note" id="intro">Jamaat times shared by KMA volunteers. Pick your masjid, mark it as yours, and get reminders.</p>
 </div>
 <p class="ftl" style="text-align:center"><a id="fbk">Send feedback or issue</a> · <a id="feat">App features</a></p>
-<p class="ver">v2.21 · 1 Jan 2027</p>
+<p class="ver">v2.22 · 1 Jan 2027</p>
 </div>
 <script>
 (function(){var q=new URLSearchParams(location.search);window.SITE_MODE=true;
@@ -1319,7 +1319,7 @@ function shareRow(textMsg,mk,name,caption){const img=el("button","btn","Share as
 let HISN=null,hisnBusy=false,hisnErr=false,duaCh=null,duaQ="",duaSaved=false;
 const DUA_SZ=[18,21,27,33,40],dsz=()=>prefs.dsz==null?1:prefs.dsz;
 function hisnLoad(){if(HISN||hisnBusy)return;hisnBusy=true;hisnErr=false;
-  fetch("hisn.json?v=2.21").then(r=>r.json()).then(d=>{HISN=d}).catch(()=>{hisnErr=true}).finally(()=>{hisnBusy=false;if(view==="duas")render()})}
+  fetch("hisn.json?v=2.22").then(r=>r.json()).then(d=>{HISN=d}).catch(()=>{hisnErr=true}).finally(()=>{hisnBusy=false;if(view==="duas")render()})}
 function duaFav(k){return(prefs.dfav||[]).indexOf(k)>=0}
 function duaText(c,i){const d=c.d[i],hi=(prefs.dlang||"hi")==="hi"&&d.h;
   return KMA+"\n\n"+ctitle(c)+"\n\n"+d.a+"\n\n"+(d.p?d.p+"\n\n":"")+(hi?d.h:d.e)+(d.r>1?"\n("+d.r+" times)":"")+"\n\n"+duaLinkLine()}
@@ -1452,7 +1452,7 @@ function qrReader(v){const S=QR.s[qrS],w=el("div");w.style.cssText="display:flex
   if(qrJump){const j=qrJump;qrJump=null;setTimeout(()=>{const t=document.querySelector('.qa[data-a="'+j+'"]');if(t){t.scrollIntoView({block:"center"});t.classList.add("on")}},50)}}
 
 /* ---------- v2.19: app features page and "what's new" popup ---------- */
-const APPVER="2.21";
+const APPVER="2.22";
 const FEATS=[["Find your masjid",["Search by masjid name, area or pincode, or tap Near me.","Each masjid shows its jamaat times, a Next line (the next namaz) and its location.","Save your masjid as a favourite and get reminders."]],
  ["Times tab",["Pick a namaz and a jamaat time to see every masjid that prays then.","Works together with search and Near me."]],
  ["Jumu'ah tab",["See Jumu'ah timings, filter by time, and find a masjid near you."]],
@@ -1464,7 +1464,7 @@ const FEATS=[["Find your masjid",["Search by masjid name, area or pincode, or ta
 function featuresView(){const c=el("div","card");c.style.cssText="display:flex;flex-direction:column;gap:10px";
   const bk=el("button","linkbtn","‹ Back");bk.style.alignSelf="flex-start";bk.onclick=()=>{edit=null;render()};c.append(bk,el("h3",null,"What this app can do"));
   FEATS.forEach(([h,l])=>{c.appendChild(el("b",null,h));const u=el("ul");u.style.cssText="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14px";l.forEach(x=>u.appendChild(el("li",null,x)));c.appendChild(u)});return c}
-const WN=["Quran: the pause signs and sajdah marks are now shown in the text.","The fresh look from the last update: a header that follows the time of day, a bottom menu bar, and a dark mode (under More)."];
+const WN=["Quran: the pause signs and sajdah marks are now shown in the text.","The fresh look: a header that follows the time of day, a bottom menu bar, and a dark mode (under More)."];
 function showWhatsNew(){if(prefs.wn===APPVER)return;prefs.wn=APPVER;save();
   const o=el("div","wn"),b=el("div");o.appendChild(b);b.appendChild(el("h3",null,"What's new in v"+APPVER));
   const u=el("ul");WN.forEach(x=>u.appendChild(el("li",null,x)));b.appendChild(u);
