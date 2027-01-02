@@ -6,6 +6,7 @@ Static web pages for Kolkata Masajid Association. Data and logic stay in the Goo
 - `volunteer.html` volunteers
 - `admin.html` admins
 - `quran.json`, `AmiriQuran-Regular.ttf` Quran tab
+- v2.23 · 2 Jan 2027 (Al-Kahf reminder ends at Maghrib + Done; volunteer page same bottom bar)
 - v2.22 · 1 Jan 2027 (volunteer page: tabs restored)
 - v2.21 · 1 Jan 2027 (Quran pause signs and sajdah marks added)
 - v2.20 · 1 Jan 2027 (new look: sky header, bottom bar, dark mode)

@@ -42,7 +42,7 @@
 })();
 </script>
 
-<!-- KMA Masajid Timings v2.22 · 1 Jan 2027 (GitHub Pages + PWA) · Developed by Faiz Anwar -->
+<!-- KMA Masajid Timings v2.23 · 2 Jan 2027 (GitHub Pages + PWA) · Developed by Faiz Anwar -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.js"></script>
 <style>
@@ -270,8 +270,7 @@ details.join>summary::-webkit-details-marker{display:none}
 details.join[open]>summary{margin-bottom:4px}
 </style>
 <link rel="stylesheet" href="redesign.css">
-<style>[hidden]{display:none!important}body{padding-bottom:12px}.tabs{display:flex!important;flex-wrap:nowrap;gap:4px;border-bottom:0;padding-bottom:4px}</style>
-<script>try{if(localStorage.getItem("km-theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}</script>
+<style>[hidden]{display:none!important}</style>
 <script data-goatcounter="https://kolkatamasajid.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -304,7 +303,7 @@ details.join[open]>summary{margin-bottom:4px}
   <p class="note" id="intro">Jamaat times shared by KMA volunteers. Pick your masjid, mark it as yours, and get reminders.</p>
 </div>
 <p class="ftl" style="text-align:center"><a id="fbk">Send feedback or issue</a> · <a id="feat">App features</a></p>
-<p class="ver">v2.22 · 1 Jan 2027</p>
+<p class="ver">v2.23 · 2 Jan 2027</p>
 </div>
 <script>
 (function(){var q=new URLSearchParams(location.search);window.VOL_ONLY=true;
@@ -361,6 +360,12 @@ function pick(list,ymd){const b=latest(list,ymd);if(!b)return{t:null};const age=
   if(age>45){const ly=addDays(ymd,-364),l=latest(list,ly);if(l&&l!==b&&days(l.from,ly)<=60)return{t:toMin(l.time),ly:true}}
   return{t:toMin(b.time),stale:age>45}}
 const isFri=ymd=>new Date(ymd+"T12:00:00Z").getUTCDay()===5;
+function kahfDue(){const n=ist(),ymd=ymdOf(n);if(!isFri(ymd))return null;if(n.getUTCHours()*60+n.getUTCMinutes()>=Math.ceil(sunset(ymd)))return null;if(prefs.kahf===ymd)return null;return ymd}
+function kahfCard(go){const ymd=kahfDue();if(!ymd)return null;const f=el("div","hint"),ll=prefs.qlast,part=(ll&&ll.s===18&&ll.d===ymd&&ll.a<110)?ll.a:0;
+  f.append(el("b",null,"Today is Jumu'ah. "),part?"You stopped at ayah "+part+" of Surah Al-Kahf. ":"Read Surah Al-Kahf. ");
+  const b=el("button","btn ghost",part?"Continue Al-Kahf":"Open Al-Kahf");b.type="button";b.onclick=()=>go(part);
+  const d=el("button","btn ghost","Done ✓");d.type="button";d.onclick=()=>{prefs.kahf=ymd;save();toast="JazakAllah khair. Reminder off until next Friday.";render()};
+  f.append(b," ",d);return f}
 function dayTimes(m,ymd){const T=m.times||{},j=jumList(T,ymd);
   const pf=pick(T.fajr,ymd),pa=pick(T.asr,ymd),pi=pick(T.isha,ymd);
   const out=[{k:"fajr",name:"Fajr",...pf},{k:"tulu",name:"Tulu-e-Aftab (Sunrise)",t:Math.floor(sunrise(ymd)),info:true},
@@ -824,7 +829,7 @@ const goMasjid=m=>{open=m.id;view="masjid";$("q").value="";render()};
 const fmtS=m=>((Math.floor(m/60)%12)||12)+":"+pad(m%60);
 function renderToday(v){
   const now=ist(),ymd=ymdOf(now),nowMin=now.getUTCHours()*60+now.getUTCMinutes(),fri=isFri(ymd);
-  if(fri){const f=el("div","hint");f.append(el("b",null,"Today is Jumu'ah. "),"Read Surah Al-Kahf. ");const b=el("button","btn ghost","Open Al-Kahf");b.type="button";b.onclick=()=>{view="quran";qrS=18;qrSel=null;qrJump=null;render();toTop()};f.appendChild(b);v.appendChild(f)}
+  {const kc=kahfCard(p=>{view="quran";qrS=18;qrSel=null;qrJump=p||null;render();toTop()});if(kc)v.appendChild(kc)}
   const keys=["fajr","zuhr","asr","maghrib","isha"],names={fajr:"Fajr",zuhr:fri?"Zuhr/Jumu'ah":"Zuhr",asr:"Asr",maghrib:"Maghrib",isha:"Isha"};
   const ids=myIds(),rk=m=>{const i=ids.indexOf(m.id);return i<0?999:i};
   const list=DATA.masajid.filter(matches).slice().sort((a,b)=>(NEAR?nd(a)-nd(b):0)||rk(a)-rk(b)||(a.pincode||"999999").localeCompare(b.pincode||"999999")||a.name.localeCompare(b.name));
@@ -1351,7 +1356,7 @@ function shareRow(textMsg,mk,name,caption){const img=el("button","btn","Share as
 let HISN=null,hisnBusy=false,hisnErr=false,duaCh=null,duaQ="",duaSaved=false;
 const DUA_SZ=[18,21,27,33,40],dsz=()=>prefs.dsz==null?1:prefs.dsz;
 function hisnLoad(){if(HISN||hisnBusy)return;hisnBusy=true;hisnErr=false;
-  fetch("hisn.json?v=2.22").then(r=>r.json()).then(d=>{HISN=d}).catch(()=>{hisnErr=true}).finally(()=>{hisnBusy=false;if(view==="duas")render()})}
+  fetch("hisn.json?v=2.23").then(r=>r.json()).then(d=>{HISN=d}).catch(()=>{hisnErr=true}).finally(()=>{hisnBusy=false;if(view==="duas")render()})}
 function duaFav(k){return(prefs.dfav||[]).indexOf(k)>=0}
 function duaText(c,i){const d=c.d[i],hi=(prefs.dlang||"hi")==="hi"&&d.h;
   return KMA+"\n\n"+ctitle(c)+"\n\n"+d.a+"\n\n"+(d.p?d.p+"\n\n":"")+(hi?d.h:d.e)+(d.r>1?"\n("+d.r+" times)":"")+"\n\n"+duaLinkLine()}
@@ -1443,7 +1448,7 @@ function renderQuran(v){
   if(qrS!=null){qrReader(v);return}
   const w=el("div");w.style.cssText="display:flex;flex-direction:column;gap:10px";
   w.append(el("h3",null,"The Holy Quran"),el("p","note","Arabic text. Translations will be added later in sha Allah."));
-  if(isFri(ymdOf(ist()))){const f=el("div","hint");f.append(el("b",null,"Today is Jumu'ah. "),"Read Surah Al-Kahf.");const b=el("button","btn ghost","Open Al-Kahf");b.type="button";b.onclick=()=>{qrS=18;qrSel=null;render();toTop()};f.appendChild(b);w.appendChild(f)}
+  {const kc=kahfCard(p=>{qrS=18;qrSel=null;qrJump=p||null;render();toTop()});if(kc)w.appendChild(kc)}
   const ll=prefs.qlast;if(ll&&QR.s[ll.s]){const b=el("button","btn","Continue: "+QR.s[ll.s].t+" · ayah "+ll.a);b.type="button";b.onclick=()=>{qrS=ll.s;qrJump=ll.a;render();toTop()};w.appendChild(b)}
   const bar=el("div","bar"),ns=qSaved().length;[["surah","Surah"],["juz","Juz"],["saved","♥ Saved"+(ns?" ("+ns+")":"")]].forEach(([k,n])=>{const b=el("button","chip"+(qrTab===k?" on":""),n);b.type="button";b.onclick=()=>{qrTab=k;render()};bar.appendChild(b)});w.appendChild(bar);
   const box=el("div","dlist");
@@ -1471,11 +1476,12 @@ function qrReader(v){const S=QR.s[qrS],w=el("div");w.style.cssText="display:flex
   S.a.forEach((t0,i)=>{const a=i+1,t=qAy(qrS,a),sp=el("span","qa"+(qrSel===a?" on":""));sp.dataset.a=a;sp.append(t+" ");const n=el("span","qn","\u06DD"+AIN(a));sp.appendChild(n);sp.append(" ");
     sp.onclick=()=>{qrSel=qrSel===a?null:a;keepY()};flow.appendChild(sp)});
   tx.appendChild(flow);w.appendChild(tx);
+  if(qrS===18&&kahfDue()){const fb=el("button","btn","I have finished Al-Kahf ✓");fb.type="button";fb.onclick=()=>{prefs.kahf=ymdOf(ist());save();toast="JazakAllah khair. Reminder off until next Friday.";render();toTop()};w.appendChild(fb)}
   if(qrSel){const a=qrSel,key=qrS+":"+a,c=el("div","card qact");c.style.cssText="position:sticky;bottom:8px;display:flex;flex-direction:column;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.2)";
     c.appendChild(el("b",null,"Surah "+S.t+" "+key));
     const bar=el("div","bar"),has=qSaved().includes(key);
     const sv=el("button","btn ghost",has?"♥ Saved":"♡ Save");sv.type="button";sv.onclick=()=>{const L=qSaved();const i=L.indexOf(key);if(i<0)L.push(key);else L.splice(i,1);save();keepY()};
-    const lr=el("button","btn ghost","Mark as last read");lr.type="button";lr.onclick=()=>{prefs.qlast={s:qrS,a};save();toast="Last read: "+S.t+" ayah "+a;keepY()};
+    const lr=el("button","btn ghost","Mark as last read");lr.type="button";lr.onclick=()=>{const td=ymdOf(ist());prefs.qlast={s:qrS,a,d:td};const fin=qrS===18&&a>=S.a.length&&isFri(td);if(fin)prefs.kahf=td;save();toast=fin?"Al-Kahf completed. JazakAllah khair. Reminder off until next Friday.":"Last read: "+S.t+" ayah "+a;keepY()};
     bar.append(sv,lr);c.appendChild(bar);
     const sr=shareRow(qText(qrS,a),()=>drawAyahCard(qrS,a),"quran-"+qrS+"-"+a+".png",KMA+"\n\nSurah "+S.t+" "+key+"\nRead the Quran in the KMA app: "+qLink);
     const b2=el("div","bar");sr.els.forEach(x=>b2.appendChild(x));c.append(b2,sr.note);w.appendChild(c)}
@@ -1484,7 +1490,7 @@ function qrReader(v){const S=QR.s[qrS],w=el("div");w.style.cssText="display:flex
   if(qrJump){const j=qrJump;qrJump=null;setTimeout(()=>{const t=document.querySelector('.qa[data-a="'+j+'"]');if(t){t.scrollIntoView({block:"center"});t.classList.add("on")}},50)}}
 
 /* ---------- v2.19: app features page and "what's new" popup ---------- */
-const APPVER="2.22";
+const APPVER="2.23";
 const FEATS=[["Find your masjid",["Search by masjid name, area or pincode, or tap Near me.","Each masjid shows its jamaat times, a Next line (the next namaz) and its location.","Save your masjid as a favourite and get reminders."]],
  ["Times tab",["Pick a namaz and a jamaat time to see every masjid that prays then.","Works together with search and Near me."]],
  ["Jumu'ah tab",["See Jumu'ah timings, filter by time, and find a masjid near you."]],
@@ -1496,7 +1502,7 @@ const FEATS=[["Find your masjid",["Search by masjid name, area or pincode, or ta
 function featuresView(){const c=el("div","card");c.style.cssText="display:flex;flex-direction:column;gap:10px";
   const bk=el("button","linkbtn","‹ Back");bk.style.alignSelf="flex-start";bk.onclick=()=>{edit=null;render()};c.append(bk,el("h3",null,"What this app can do"));
   FEATS.forEach(([h,l])=>{c.appendChild(el("b",null,h));const u=el("ul");u.style.cssText="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14px";l.forEach(x=>u.appendChild(el("li",null,x)));c.appendChild(u)});return c}
-const WN=["Fixed: the tabs (Masjid, Jumu'ah, Today, Eid, Quran, Duas) are back on the volunteer page."];
+const WN=["The volunteer page now has the same bottom menu bar as the public page. Add masjid, Post janaza and Refresh stay on top.","Surah Al-Kahf reminder shows only on Friday until Maghrib, with a Done button."];
 function showWhatsNew(){if(prefs.wn===APPVER)return;prefs.wn=APPVER;save();
   const o=el("div","wn"),b=el("div");o.appendChild(b);b.appendChild(el("h3",null,"What's new in v"+APPVER));
   const u=el("ul");WN.forEach(x=>u.appendChild(el("li",null,x)));b.appendChild(u);
@@ -1671,5 +1677,6 @@ load().then(()=>{$("contrib").hidden=false;
  .catch(()=>{if(!DATA)$("view").innerHTML='<p class="note">Couldn\'t load timings. Check your connection and refresh.</p>'});
 </script>
 <script>if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
+<script src="redesign.js"></script>
 </body>
 </html>
